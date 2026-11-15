@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enlaces · Callao For Men · Escuela de barbería en Piura</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Enlaces CFM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/icono-180.png">
+<link rel="icon" href="../img/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0a08;--panel:#17140e;--panel-2:#211c13;--line:#3a3020;
+  --gold:#e3a72f;--gold-soft:#f3cf7a;--text:#f6f1e8;--muted:#bdb29f;--wa:#25d366;--teal:#2ec4b6;
+  --display:"Oswald","Arial Narrow",Impact,sans-serif;--body:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(120% 40% at 50% 0%,#2a1f0c 0%,var(--ink) 60%);background-color:var(--ink);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom))}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold-soft);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;margin:0;line-height:1.08;letter-spacing:.01em}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+.pz-top{display:flex;align-items:center;justify-content:center;gap:6px 10px;flex-wrap:wrap;background:linear-gradient(90deg,#e3a72f,#f3cf7a 50%,#e3a72f);color:#1a1205;font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:600;padding:8px 12px;text-align:center;line-height:1.2}
+.pz-top b{font-size:14px}
+.pz-top span{opacity:.8}
+
+header{display:flex;align-items:center;gap:14px;padding:22px 0 6px}
+header img{width:64px;height:auto;flex:0 0 auto}
+header .k{font-family:var(--display);text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--gold)}
+header h1{font-size:clamp(28px,7vw,40px)}
+.lead{color:var(--muted);margin:6px 0 0;font-size:15px}
+
+/* Anclar */
+.anclar{margin-top:16px;border:1px solid var(--teal);border-radius:20px;padding:16px;background:linear-gradient(135deg,rgba(46,196,182,.14),var(--panel))}
+.anclar h2{font-size:20px;display:flex;align-items:center;gap:8px}
+.anclar ol{margin:10px 0 0;padding-left:22px}
+.anclar li{margin:6px 0}
+.anclar li b{color:var(--gold-soft)}
+.anclar .sis{margin-top:10px;font-size:14px;color:var(--muted)}
+.anclar .tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.anclar .tabs button{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.anclar .tabs button[aria-pressed="true"]{border-color:var(--teal);color:#9ff0e6}
+.anclar .ok{display:none}
+body.app .anclar .pasos{display:none}
+body.app .anclar .ok{display:block}
+
+/* Grupos */
+.grupo{margin-top:26px}
+.grupo > h2{font-size:22px;display:flex;align-items:center;gap:10px}
+.grupo > h2 small{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:14px;color:var(--muted);font-weight:500}
+.grid{display:grid;gap:12px;margin-top:12px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--c,var(--gold))}
+.card .head{display:flex;gap:12px;align-items:flex-start;text-decoration:none}
+.card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--c,var(--gold)) 18%,transparent);flex:0 0 auto}
+.card .tx{min-width:0;flex:1}
+.card .tx b{display:block;font-family:var(--display);text-transform:uppercase;font-size:19px;letter-spacing:.02em;line-height:1.1}
+.card .tx span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.card .tx code{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--gold-soft);margin-top:6px;word-break:break-all;opacity:.85}
+.pins{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pins i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--panel-2);border:1px solid var(--line)}
+.acc{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+.acc a,.acc button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);font-weight:700;font-size:14px;text-decoration:none;text-align:center;padding:0 6px}
+.acc .abrir{background:linear-gradient(135deg,#f3cf7a,#e3a72f);color:#1a1205;border:0}
+.acc .wa{background:var(--wa);color:#06230f;border:0}
+.card.main{border-top-width:6px}
+.card.main .acc .abrir{font-size:16px}
+
+.nota{font-size:13px;color:var(--muted);margin-top:8px}
+.todos{margin-top:26px;background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.todos span{font-size:14px;color:var(--muted)}
+.todos button{border:0;border-radius:14px;min-height:46px;padding:0 16px;font-weight:700;background:var(--panel-2);border:1px solid var(--gold);color:var(--gold-soft)}
+footer{color:var(--muted);text-align:center;font-size:13px;margin-top:26px}
+footer b{display:block;color:var(--gold-soft);font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#f6f1e8;color:#111;font-weight:700;border-radius:999px;padding:10px 18px;transition:.25s;z-index:30;pointer-events:none;font-size:15px;white-space:nowrap}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="pz-top" role="note">📍 <b>Escuela de barbería en Piura</b><span>Castilla · Piura · Perú</span></div>
+
+<main class="wrap">
+  <header>
+    <img src="../img/escudo.png" alt="Callao For Men" width="64" height="56">
+    <div><div class="k">Callao For Men · Piura</div><h1>Mis enlaces</h1>
+      <p class="lead">Todo en un solo lugar: tu sistema y las páginas para mandar a los interesados.</p></div>
+  </header>
+
+  <!-- ANCLAR -->
+  <section class="anclar" aria-labelledby="t-anc">
+    <h2 id="t-anc">📌 Ancla esta página en tu inicio</h2>
+    <div class="pasos">
+      <div class="tabs" role="group" aria-label="Tu equipo">
+        <button type="button" data-d="ios" aria-pressed="false">iPad / iPhone</button>
+        <button type="button" data-d="and" aria-pressed="false">Android</button>
+      </div>
+      <ol id="pasos"></ol>
+      <p class="sis">Repite lo mismo dentro del <b style="color:var(--text)">Sistema</b> para tenerlo también como un ícono aparte.</p>
+    </div>
+    <p class="ok">✅ Ya tienes esta página anclada en tu inicio.</p>
+  </section>
+
+  <!-- SISTEMA -->
+  <section class="grupo" aria-labelledby="t-sis">
+    <h2 id="t-sis">🔐 Sistema <small>· cada uno entra con su PIN</small></h2>
+    <div class="grid" id="gSistema"></div>
+  </section>
+
+  <!-- INTERESADOS -->
+  <section class="grupo" aria-labelledby="t-int">
+    <h2 id="t-int">📣 Para interesados <small>· para mandar por WhatsApp o redes</small></h2>
+    <div class="grid" id="gInteresados"></div>
+  </section>
+
+  <div class="todos">
+    <span>¿Necesitas todos los enlaces juntos en un mensaje?</span>
+    <button type="button" id="copiarTodos">📋 Copiar todos</button>
+  </div>
+
+  <footer><b>Callao For Men · Escuela de barbería en Piura</b>Castilla, Piura – Perú · WhatsApp 936 967 506</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var BASE = 'https://callaoformen.github.io/escuela/';
+var SISTEMA = [
+  { main:true, ic:'👑', c:'#e3a72f', t:'Director', d:'Tu panel: alumnos, pagos, asistencia, equipo y ajustes.', u:'sistema/',
+    pins:['PIN del director'], msg:null },
+  { ic:'✂️', c:'#2ec4b6', t:'Educador', d:'Solo sus turnos: alumnos, módulos y asistencia.', u:'sistema/',
+    pins:['PIN de educador'], msg:'Hola 👋 Este es el sistema de la escuela Callao For Men. Entra con tu PIN de educador:\n' },
+  { ic:'🎓', c:'#7aa7ff', t:'Alumnos', d:'Su cuenta: clases, temario, pagos y asistencia.', u:'sistema/',
+    pins:['PIN de 5 números de cada alumno'], msg:'Hola 👋 Esta es tu plataforma de alumno de Callao For Men. Ahí ves tus clases, tu temario, tus pagos y tu asistencia. Entra con el PIN que te dimos:\n' }
+];
+var INTERESADOS = [
+  { main:true, ic:'💈', c:'#e3a72f', t:'Página de la escuela', d:'La página completa: videos, temario, turnos, precios y ubicación.', u:'',
+    msg:'Hola 👋 Te comparto la página de nuestra Escuela de barbería en Piura, Callao For Men. Ahí ves todo: clases, turnos, precios y ubicación 👇\n' },
+  { ic:'🗓️', c:'#2ec4b6', t:'Turnos que se abren', d:'Fechas de inicio y horarios. Para "¿qué horarios tienen?".', u:'turnos/',
+    msg:'Hola 👋 Estos son los turnos que estamos abriendo en Callao For Men (Piura). Elige el tuyo y sepáralo 👇\n' },
+  { ic:'💰', c:'#f2784b', t:'Precios', d:'Matrícula, mensualidad, comparación y calculadora. Para "¿cuánto cuesta?".', u:'precios/',
+    msg:'Hola 👋 Aquí tienes los precios del curso de barbería en Callao For Men (Piura), con todo lo que incluye 👇\n' },
+  { ic:'📍', c:'#e85d9a', t:'Cómo llegar', d:'Mapa, referencias y horario. Para "¿dónde están?".', u:'ubicacion/',
+    msg:'Hola 👋 Así llegas a Callao For Men, Urb. Primavera, Castilla – Piura. Toca para abrir el mapa 👇\n' },
+  { ic:'📱', c:'#7aa7ff', t:'Recorrido de la plataforma', d:'Cuenta de ejemplo para que vean cómo es su plataforma de alumno.', u:'recorrido/',
+    msg:'Hola 👋 Mira cómo es la plataforma que tendrás como alumno de Callao For Men: tus clases, pagos y asistencia en tu celular 👇\n' },
+  { ic:'📄', c:'#bdb29f', t:'Volante (PDF)', d:'El volante de la escuela para descargar o reenviar.', u:'volante-callao-for-men.pdf',
+    msg:'Hola 👋 Te comparto el volante de la Escuela de barbería Callao For Men (Piura) 👇\n' }
+];
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function tarjeta(x, i, g){
+  var url = BASE + x.u;
+  var waHref = x.msg ? 'https://wa.me/?text=' + encodeURIComponent(x.msg + url) : '';
+  return '<article class="card'+(x.main?' main':'')+'" style="--c:'+x.c+'">' +
+    '<a class="head" href="'+url+'" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">'+x.ic+'</span>' +
+    '<span class="tx"><b>'+esc(x.t)+'</b><span>'+esc(x.d)+'</span>' +
+    (x.pins ? '<span class="pins">'+x.pins.map(function(p){ return '<i>🔑 '+esc(p)+'</i>'; }).join('')+'</span>' : '') +
+    '<code>'+esc(url.replace('https://',''))+'</code></span></a>' +
+    '<div class="acc"><a class="abrir" href="'+url+'" target="_blank" rel="noopener">Abrir ›</a>' +
+    '<button type="button" data-copiar="'+esc(url)+'">📋 Copiar</button>' +
+    (waHref ? '<a class="wa" href="'+waHref+'" target="_blank" rel="noopener">Enviar</a>' : '<button type="button" data-compartir="'+esc(url)+'" data-t="'+esc(x.t)+'">↗ Compartir</button>') +
+    '</div></article>';
+}
+$('gSistema').innerHTML = SISTEMA.map(tarjeta).join('');
+$('gInteresados').innerHTML = INTERESADOS.map(tarjeta).join('');
+
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('ver'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('ver'); },2000); }
+function copiar(t){
+  if(navigator.clipboard && window.isSecureContext){ return navigator.clipboard.writeText(t); }
+  return new Promise(function(ok,no){ try{ var a=document.createElement('textarea'); a.value=t; a.setAttribute('readonly',''); a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); }catch(e){ no(e); } });
+}
+document.addEventListener('click', function(e){
+  var c = e.target.closest('[data-copiar]');
+  if(c){ copiar(c.getAttribute('data-copiar')).then(function(){ toast('Enlace copiado ✓'); }, function(){ toast('No se pudo copiar'); }); return; }
+  var s = e.target.closest('[data-compartir]');
+  if(s){ var u=s.getAttribute('data-compartir');
+    if(navigator.share){ navigator.share({ title:s.getAttribute('data-t'), url:u }).catch(function(){}); }
+    else { copiar(u).then(function(){ toast('Enlace copiado ✓'); }); } }
+});
+$('copiarTodos').addEventListener('click', function(){
+  var t = '💈 CALLAO FOR MEN · Escuela de barbería en Piura\n\n🔐 SISTEMA (director, educador y alumnos, cada uno con su PIN)\n' + BASE + 'sistema/\n\n📣 PARA INTERESADOS\n' +
+    INTERESADOS.map(function(x){ return '• ' + x.t + ': ' + BASE + x.u; }).join('\n');
+  copiar(t).then(function(){ toast('Todos los enlaces copiados ✓'); }, function(){ toast('No se pudo copiar'); });
+});
+
+/* Instrucciones para anclar según el equipo */
+var ua = navigator.userAgent || '';
+var esIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var esChromeIOS = /CriOS/.test(ua);
+var PASOS = {
+  ios: esChromeIOS
+    ? ['Toca el botón <b>Compartir</b> (cuadrito con flecha hacia arriba) junto a la dirección, arriba.', 'Baja y elige <b>Agregar a pantalla de inicio</b>.', 'Toca <b>Agregar</b>. Te aparece el ícono de Callao For Men en tu inicio.']
+    : ['En Safari, toca el botón <b>Compartir</b> (cuadrito con flecha hacia arriba).', 'Baja y elige <b>Agregar a inicio</b>.', 'Toca <b>Agregar</b>. Te aparece el ícono de Callao For Men en tu inicio.'],
+  and: ['En Chrome, toca los <b>tres puntitos ⋮</b> de arriba a la derecha.', 'Elige <b>Agregar a la pantalla principal</b> (o <b>Instalar app</b>).', 'Toca <b>Agregar</b>. Te aparece el ícono de Callao For Men en tu inicio.']
+};
+function ponPasos(d){
+  $('pasos').innerHTML = PASOS[d].map(function(p){ return '<li>'+p+'</li>'; }).join('');
+  document.querySelectorAll('.anclar .tabs button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-d')===d); });
+}
+document.querySelector('.anclar .tabs').addEventListener('click', function(e){ var b=e.target.closest('button'); if(b) ponPasos(b.getAttribute('data-d')); });
+ponPasos(esIOS ? 'ios' : 'and');
+if((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone){ document.body.classList.add('app'); }
+</script>
+</body>
+</html>
