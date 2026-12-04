@@ -58,6 +58,7 @@ h1,h2,h3,h4{font-family:var(--display);text-transform:uppercase;letter-spacing:.
 .btn-ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
 .btn-line{background:transparent;border:2px solid var(--gold);color:var(--gold-soft)}
 .btn-wa{background:var(--wa);color:#06230f}
+.cp-prev{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin:4px 0 14px;min-height:120px;display:grid;place-items:center}.cp-prev img{width:100%;height:auto;border-radius:10px;display:block}.cp-cargando{color:var(--muted);font-size:14px;padding:30px 0}
 .btn-bad{background:transparent;border:2px solid rgba(239,91,91,.5);color:#ff8a8a}
 .btn-block{width:100%}
 .btn-sm{min-height:38px;padding:0 14px;font-size:13px}
@@ -954,6 +955,15 @@ function render(){
 }
 
 document.addEventListener('change', e=>{
+  const t = e.target; if(t.name!=='pCon' && t.id!=='pAl') return;
+  const f = t.closest('#pagoForm'); if(!f) return;
+  const al = S.data.alumnos.find(x=>x.id===$('#pAl').value) || null, con = f.querySelector('input[name=pCon]:checked')?.value;
+  const ambos = con==='Ambos'; $('#pMatBox').hidden = !ambos; $('#pMontoLbl').textContent = ambos ? 'Mensualidad (S/)' : 'Monto (S/)';
+  if(ambos){ $('#pMontoMat').value = precioMat(al); $('#pMonto').value = precioMens(al); }
+  else if(con==='Matrícula') $('#pMonto').value = precioMat(al);
+  else if(con==='Mensualidad') $('#pMonto').value = precioMens(al);
+});
+document.addEventListener('change', e=>{
   const r = e.target; if(r.name!=='fTurno') return;
   const ini = document.getElementById('fIni'), form = r.closest('form'); if(!ini || !form) return;
   const i = fechaNuevo(r.value);
@@ -1493,6 +1503,128 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !sheet.hidden) 
 const hHead = (t, sub='') => `<div class="sheet-h"><div style="flex:1"><h2>${t}</h2>${sub?`<div class="small muted">${sub}</div>`:''}</div><button class="icon-btn" data-act="cerrar" aria-label="Cerrar">✕</button></div>`;
 
 
+/* ---------- Comprobante de pago (imagen + WhatsApp) ---------- */
+const ESCUELA_CP = { dir:'Mz D1 Lote 21, Urb. Primavera, Castilla, Piura', wa:'936 967 506' };
+const soles2 = n => 'S/ ' + (Number(n)||0).toFixed(2);
+const fCompleta = s => pISO(s).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'});
+/* Número fijo por pago (el mismo para el director y para el alumno): fecha + código del pago */
+function nroComprobante(p){ return String(p.fecha||'').slice(2).replace(/-/g,'') + '-' + String(p.id||'').replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase(); }
+function detallePago(p){
+  if(p.concepto!=='Mensualidad') return p.concepto;
+  const ms = S.data.pagos.filter(x=>x.alumnoId===p.alumnoId && x.concepto==='Mensualidad').sort((x,y)=>x.fecha.localeCompare(y.fecha) || String(x.ts).localeCompare(String(y.ts)));
+  return `Mensualidad · cuota ${ms.findIndex(x=>x.id===p.id)+1}`;
+}
+function datosComprobante(ids){
+  const ps = ids.map(id=>S.data.pagos.find(p=>p.id===id)).filter(Boolean)
+    .sort((x,y)=>(x.concepto==='Matrícula'?0:1)-(y.concepto==='Matrícula'?0:1));
+  if(!ps.length) return null;
+  const a = S.data.alumnos.find(x=>x.id===ps[0].alumnoId) || null;
+  const prox = a ? cronograma(a).find(k=>k.st!=='pagada') : null;
+  return { nro: nroComprobante(ps[0]), ps, a, fecha: ps.map(p=>p.fecha).sort().pop(),
+    total: ps.reduce((s,p)=>s+Number(p.monto||0),0), medio: [...new Set(ps.map(p=>p.medio).filter(Boolean))].join(' + ') || '—', prox };
+}
+function textoComprobante(c){
+  const nom = c.a ? c.a.nombre : 'Alumno';
+  return [`🧾 *COMPROBANTE DE PAGO N° ${c.nro}*`, `Callao For Men · Escuela de barbería (Castilla, Piura)`, ``,
+    `*Alumno:* ${nom}`, c.a ? `*Turno:* ${tNombre(c.a.turno)}` : '', `*Fecha:* ${fCompleta(c.fecha)}`, ``,
+    ...c.ps.map(p=>`• ${detallePago(p)}: ${soles2(p.monto)}`),
+    `*TOTAL PAGADO: ${soles2(c.total)}* (${c.medio})`, ``,
+    c.prox ? `📅 Tu próximo pago: ${soles(c.prox.monto)} el ${fDia(c.prox.fecha)} ${fCorta(c.prox.fecha)}` : '🎓 ¡Estás al día con todas tus cuotas!',
+    ``, `¡Gracias por confiar en Callao For Men! 💈`, `Aprende tu pasión · Emprende tu propio negocio · Lidera tu futuro`].filter((l,i,arr)=>l!=='' || arr[i-1]!=='').join('\n');
+}
+let _escudoCP = null;
+function cargarEscudoCP(){
+  if(_escudoCP) return _escudoCP;
+  _escudoCP = new Promise(res=>{ const im = new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src='../img/escudo.png'; });
+  return _escudoCP;
+}
+async function dibujarComprobante(c){
+  try{ await document.fonts.ready; }catch(e){}
+  const esc0 = await cargarEscudoCP();
+  const W = 1080, P = 72, D = '"Oswald","Arial Narrow",Impact,sans-serif', B = '"Barlow","Helvetica Neue",Arial,sans-serif';
+  const filas = c.ps.length, H = 1180 + filas*96 + (c.prox?0:-20);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const fit = (t, font, size, max) => { let s=size; do { x.font = font.replace('{s}', s); s-=2; } while(x.measureText(t).width > max && s>14); };
+  // fondo
+  x.fillStyle = '#f7f3ea'; x.fillRect(0,0,W,H);
+  // cabecera negra
+  x.fillStyle = '#0b0a08'; x.fillRect(0,0,W,330);
+  x.fillStyle = '#e3a72f'; x.fillRect(0,0,W,12); x.fillRect(0,330,W,8);
+  if(esc0){ const h=200, w=esc0.width*h/esc0.height; x.drawImage(esc0, P-10, 70, w, h); }
+  x.textAlign='right'; x.fillStyle='#e3a72f'; x.font = `600 30px ${D}`; x.fillText('COMPROBANTE DE PAGO', W-P, 120);
+  x.fillStyle='#ffffff'; x.font = `700 76px ${D}`; x.fillText('N° '+c.nro, W-P, 205);
+  x.fillStyle='#d8cfbf'; x.font = `600 28px ${B}`; x.fillText(fCompleta(c.fecha), W-P, 252);
+  x.fillStyle='#9c927f'; x.font = `600 22px ${B}`; x.fillText('Escuela de barbería · Castilla, Piura', W-P, 292);
+  // alumno
+  x.textAlign='left'; let y = 410;
+  x.fillStyle='#8a7f6a'; x.font = `600 24px ${D}`; x.fillText('ALUMNO', P, y);
+  y += 54; x.fillStyle='#14110c'; fit(c.a?c.a.nombre:'Alumno', `700 {s}px ${D}`, 50, W-2*P); x.fillText((c.a?c.a.nombre:'Alumno').toUpperCase(), P, y);
+  if(c.a){ y += 44; x.fillStyle='#4a4232'; x.font = `600 28px ${B}`; const m = MOD(c.a.modulo);
+    x.fillText(`${tNombre(c.a.turno)} · Módulo ${m.n}: ${m.titulo}`.slice(0,70), P, y); }
+  // detalle
+  y += 56; x.strokeStyle='#d9cfbc'; x.lineWidth=2; x.beginPath(); x.moveTo(P,y); x.lineTo(W-P,y); x.stroke();
+  y += 50; x.fillStyle='#8a7f6a'; x.font = `600 24px ${D}`; x.fillText('CONCEPTO', P, y); x.textAlign='right'; x.fillText('IMPORTE', W-P, y); x.textAlign='left';
+  c.ps.forEach(p=>{
+    y += 70; x.fillStyle='#14110c'; x.font = `600 36px ${B}`; x.fillText(detallePago(p), P, y);
+    x.textAlign='right'; x.font = `700 38px ${D}`; x.fillText(soles2(p.monto), W-P, y); x.textAlign='left';
+    y += 26; x.strokeStyle='#e6dccb'; x.beginPath(); x.moveTo(P,y); x.lineTo(W-P,y); x.stroke();
+  });
+  // total
+  y += 40; const th = 150; x.fillStyle='#0b0a08'; rr(x, P, y, W-2*P, th, 26); x.fill();
+  x.fillStyle='#e3a72f'; x.font = `600 30px ${D}`; x.fillText('TOTAL PAGADO', P+36, y+62);
+  x.fillStyle='#d8cfbf'; x.font = `600 26px ${B}`; x.fillText('Pagado con '+c.medio, P+36, y+108);
+  x.textAlign='right'; x.fillStyle='#f3cf7a'; x.font = `700 84px ${D}`; x.fillText(soles2(c.total), W-P-36, y+106); x.textAlign='left';
+  y += th + 40;
+  // estado / próximo pago
+  x.fillStyle='#ece4d3'; rr(x, P, y, W-2*P, 110, 22); x.fill();
+  x.fillStyle='#14110c'; x.font = `600 30px ${B}`;
+  if(c.prox){ x.fillText('Próximo pago:', P+32, y+48); x.font = `700 34px ${D}`; x.fillText(`${soles(c.prox.monto)} · ${cap(fDia(c.prox.fecha))} ${fCorta(c.prox.fecha)}`, P+32, y+90); }
+  else { x.font = `700 34px ${D}`; x.fillText('¡AL DÍA CON TODAS TUS CUOTAS!', P+32, y+68); }
+  // sello pagado
+  x.save(); x.translate(W-P-120, y+55); x.rotate(-0.18); x.strokeStyle='#1f8a4c'; x.lineWidth=5; rr(x,-105,-40,210,80,14); x.stroke();
+  x.fillStyle='#1f8a4c'; x.font = `700 44px ${D}`; x.textAlign='center'; x.fillText('PAGADO', 0, 16); x.restore(); x.textAlign='left';
+  y += 170;
+  // pie
+  x.textAlign='center'; x.fillStyle='#14110c'; x.font = `700 36px ${D}`; x.fillText('¡GRACIAS POR CONFIAR EN CALLAO FOR MEN!', W/2, y);
+  y += 44; x.fillStyle='#b07d17'; x.font = `600 26px ${B}`; x.fillText('Aprende tu pasión · Emprende tu propio negocio · Lidera tu futuro', W/2, y);
+  y += 48; x.fillStyle='#4a4232'; x.font = `600 24px ${B}`; x.fillText(`${ESCUELA_CP.dir} · WhatsApp ${ESCUELA_CP.wa}`, W/2, y);
+  y += 36; x.fillStyle='#9c927f'; x.font = `500 20px ${B}`; x.fillText('Constancia interna de pago emitida por el sistema de la escuela', W/2, y);
+  x.textAlign='left';
+  x.fillStyle='#e3a72f'; x.fillRect(0,H-12,W,12);
+  return cv;
+}
+function rr(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+async function hojaComprobante(ids){
+  const c = datosComprobante(ids); if(!c) return;
+  const nom = c.a ? c.a.nombre.split(' ')[0] : '', cel = c.a ? String(c.a.celular||'').replace(/\D/g,'') : '';
+  const director = esDueno() || !esAlumno();
+  S.cp = { c, blob:null, nombre:`Comprobante-${c.nro}-${(c.a?.nombre||'alumno').replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g,'-')}.png` };
+  abrirHoja(`${hHead('Comprobante de pago', `N° ${c.nro} · ${soles2(c.total)} · ${esc(c.a?.nombre||'')}`)}
+    <div class="cp-prev"><div class="cp-cargando">Generando comprobante…</div><img id="cpImg" alt="Comprobante de pago N° ${c.nro}" hidden></div>
+    ${director ? (cel.length>=9
+      ? `<a class="btn btn-wa btn-block" id="cpWa" target="_blank" rel="noopener" href="${waLink(cel, textoComprobante(c))}">Enviar por WhatsApp a ${esc(nom)}</a>
+         <p class="small dim" style="margin:6px 4px 12px">Se abre el chat de ${esc(nom)} con el comprobante escrito. Solo toca enviar.</p>`
+      : `<div class="notice warn" style="margin-bottom:10px">Este alumno no tiene celular registrado. Agrégalo en <b>Editar alumno</b> para enviárselo directo, o comparte la imagen.</div>`) : ''}
+    <div class="grid g2" style="gap:10px">
+      <button class="btn btn-gold btn-block" data-act="cpCompartir">Compartir imagen</button>
+      <button class="btn btn-line btn-block" data-act="cpDescargar">Descargar</button>
+    </div>
+    <p class="small dim" style="margin:10px 4px 0">${director ? '“Compartir imagen” abre las apps de tu celular: elige WhatsApp y el chat del alumno para mandarle la foto del comprobante.' : 'Guarda tu comprobante en tu celular o compártelo por WhatsApp.'}</p>`);
+  const cv = await dibujarComprobante(c);
+  cv.toBlob(b=>{ if(!S.cp || S.cp.c!==c) return; S.cp.blob=b; const im=$('#cpImg'); if(!im) return; im.src=URL.createObjectURL(b); im.hidden=false; const l=$('.cp-cargando'); if(l) l.remove(); }, 'image/png');
+}
+async function compartirComprobante(){
+  if(!S.cp?.blob){ toast('Espera un segundo, se está generando', true); return; }
+  const file = new File([S.cp.blob], S.cp.nombre, { type:'image/png' });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    try{ await navigator.share({ files:[file], text: textoComprobante(S.cp.c) }); }catch(e){}
+  } else { descargarComprobante(); toast('Tu equipo no permite compartir directo: se descargó la imagen'); }
+}
+function descargarComprobante(){
+  if(!S.cp?.blob) return; const a=document.createElement('a'); a.href=URL.createObjectURL(S.cp.blob); a.download=S.cp.nombre; document.body.appendChild(a); a.click(); a.remove();
+}
+
 /* Bloques del alumno: los usa el perfil (director/educador, editable) y la cuenta del alumno (solo lectura) */
 function htmlClases(a, editable){ const cl = clasesAlumno(a), pasadas = cl.filter(k=>!k.fut), futuras = cl.filter(k=>k.fut).slice(0,2), sinMarcar = pasadas.filter(k=>!k.reg).length;
       const todas = S.verClases===a.id, mostrar = todas ? pasadas.slice().reverse() : pasadas.slice().reverse().slice(0,6);
@@ -1531,7 +1663,7 @@ function htmlPagos(a, editable){
           <span class="cr-tx"><b>Cuota ${k.n} · ${cap(pISO(k.fecha).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}))}</b><span>${cuando}</span></span>
           <span class="cr-r"><b>${soles(k.monto)}</b><span class="badge ${cls}">${txt}</span></span></div>`; }).join('')}
       </div>
-      ${p.pagos.length?`<p class="crono-t">🧾 ${editable?'Pagos registrados':'Pagos que hiciste'}</p><div>${p.pagos.slice(0,8).map(x=>`<div class="pay-row"><span>${fCorta(x.fecha)} · ${esc(x.concepto)} <span class="dim">(${esc(x.medio)})</span></span><span style="display:flex;gap:8px;align-items:center"><b>${soles(x.monto)}</b>${editable?`<button class="icon-btn" style="width:30px;height:30px;font-size:12px" data-act="borrarPago" data-id="${x.id}" data-al="${a.id}" aria-label="Borrar pago">🗑</button>`:''}</span></div>`).join('')}</div>`:''}
+      ${p.pagos.length?`<p class="crono-t">🧾 ${editable?'Pagos registrados':'Pagos que hiciste'}</p><div>${p.pagos.slice(0,8).map(x=>`<div class="pay-row"><span>${fCorta(x.fecha)} · ${esc(x.concepto)} <span class="dim">(${esc(x.medio)})</span></span><span style="display:flex;gap:8px;align-items:center"><b>${soles(x.monto)}</b><button class="icon-btn" style="width:30px;height:30px;font-size:13px" data-act="verComprobante" data-id="${x.id}" aria-label="Ver comprobante" title="Comprobante">🧾</button>${editable?`<button class="icon-btn" style="width:30px;height:30px;font-size:12px" data-act="borrarPago" data-id="${x.id}" data-al="${a.id}" aria-label="Borrar pago">🗑</button>`:''}</span></div>`).join('')}</div>`:''}
       ${editable?`<button class="btn btn-gold btn-sm btn-block" style="margin-top:10px" data-act="nuevoPago" data-id="${a.id}">+ Registrar pago</button>`:`<a class="btn btn-wa btn-sm btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink(WA_ESCUELA, `[ALUMNO - PAGOS] Hola, soy ${a.nombre} y tengo una consulta sobre mis pagos.`)}">Consultar mis pagos por WhatsApp</a>`}</div>`; }
 function htmlAcceso(a){
   const tiene = !!a.pin, ver = S.verPinAl===a.id, nom = a.nombre.split(' ')[0];
@@ -1615,7 +1747,10 @@ function hojaAlumno(id, turnoDef){
         <div class="grid g2"><div><label for="fMens" class="small muted">Mensualidad (S/)</label><input id="fMens" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMens(a))}" style="width:100%;margin-top:4px"></div>
         <div><label for="fMatP" class="small muted">Matrícula (S/)</label><input id="fMatP" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMat(a))}" style="width:100%;margin-top:4px"></div></div>
         <span class="small dim">Por defecto ${soles(S.data.config.mensualidad)} al mes y ${soles(S.data.config.matricula)} de matrícula. Cámbialo solo si a este alumno le cobras otro monto.</span></div>
-      ${!a?`<label class="switch" style="margin:10px 0 14px"><span><b>Pagó la matrícula hoy</b><br><span class="small muted">Se registra en pagos por Plin con el monto de arriba</span></span><input type="checkbox" id="fMat" checked></label>`:'<div style="height:10px"></div>'}
+      ${!a?`<label class="switch" style="margin:10px 0 8px"><span><b>Pagó la matrícula hoy</b><br><span class="small muted">Se registra en pagos con el monto de arriba</span></span><input type="checkbox" id="fMat" checked></label>
+      <label class="switch" style="margin:0 0 8px"><span><b>Pagó también la 1.ª mensualidad</b><br><span class="small muted">Se registra junto con la matrícula</span></span><input type="checkbox" id="fMen1"></label>
+      <div class="field" style="margin-bottom:14px"><span class="lbl">Medio de pago</span><div class="opt-grid">${MEDIOS.map(k=>`<label class="opt"><input type="radio" name="fMed" value="${k}" ${k==='Plin'?'checked':''}><span>${k}</span></label>`).join('')}</div>
+        <span class="small dim">Al guardar se genera el comprobante para enviárselo por WhatsApp.</span></div>`:'<div style="height:10px"></div>'}
       <button class="btn btn-gold btn-block" type="submit">${a?'Guardar cambios':'Inscribir alumno'}</button>
     </form>`);
 }
@@ -1654,8 +1789,9 @@ function hojaPago(alumnoId){
   abrirHoja(`${hHead('Registrar pago')}
     <form id="pagoForm">
       <div class="field"><label for="pAl">Alumno</label><select id="pAl" required><option value="">Elige al alumno…</option>${act.map(a=>`<option value="${a.id}" ${a.id===alumnoId?'selected':''}>${esc(a.nombre)} — ${esc(tNombre(a.turno))}</option>`).join('')}</select></div>
-      <div class="field"><span class="lbl">Concepto</span><div class="opt-grid">${CONCEPTOS.map(k=>`<label class="opt"><input type="radio" name="pCon" value="${k}" ${k===sug?'checked':''}><span>${k}</span></label>`).join('')}</div></div>
-      <div class="grid g2"><div class="field"><label for="pMonto">Monto (S/)</label><input id="pMonto" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(monto)}" required></div>
+      <div class="field"><span class="lbl">Concepto</span><div class="opt-grid">${[...CONCEPTOS.slice(0,2),'Ambos',...CONCEPTOS.slice(2)].map(k=>`<label class="opt"${k==='Ambos'?' style="grid-column:1/-1"':''}><input type="radio" name="pCon" value="${k}" ${k===sug?'checked':''}><span>${k==='Ambos'?'Matrícula + Mensualidad':k}</span></label>`).join('')}</div></div>
+      <div class="field" id="pMatBox" hidden><label for="pMontoMat">Matrícula (S/)</label><input id="pMontoMat" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMat(al))}"></div>
+      <div class="grid g2"><div class="field"><label for="pMonto" id="pMontoLbl">Monto (S/)</label><input id="pMonto" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(monto)}" required></div>
         <div class="field"><label for="pFecha">Fecha</label><input id="pFecha" type="date" value="${hoy()}" max="${hoy()}"></div></div>
       <div class="field"><span class="lbl">Medio de pago</span><div class="opt-grid">${MEDIOS.map((k,i)=>`<label class="opt"><input type="radio" name="pMed" value="${k}" ${k==='Plin'?'checked':''}><span>${k}</span></label>`).join('')}</div></div>
       <button class="btn btn-gold btn-block" type="submit">Guardar pago</button>
@@ -1728,8 +1864,17 @@ sheet.addEventListener('submit', async e=>{
     if(!(vM>0) || !(vMat>0)){ toast('Revisa los montos de mensualidad y matrícula', true); return; }
     d.mensualidad = vM===Number(cfg.mensualidad) ? 0 : vM;
     d.matricula = vMat===Number(cfg.matricula) ? 0 : vMat;
-    if(!f.dataset.id && $('#fMat')?.checked){ d.pagoMatricula = true; d.montoMatricula = vMat; d.medio='Plin'; }
-    if(await ejecutar('guardarAlumno', d, f.dataset.id?'Datos actualizados':'¡Alumno inscrito! 🎉')){ cerrarHoja(); render(); }
+    const medio = f.querySelector('input[name=fMed]:checked')?.value || 'Plin';
+    if(!f.dataset.id && $('#fMat')?.checked){ d.pagoMatricula = true; d.montoMatricula = vMat; d.medio = medio; }
+    const men1 = !f.dataset.id && $('#fMen1')?.checked;
+    const antesP = new Set(S.data.pagos.map(p=>p.id)), antesA = new Set(S.data.alumnos.map(x=>x.id));
+    if(await ejecutar('guardarAlumno', d, f.dataset.id?'Datos actualizados':'¡Alumno inscrito! 🎉')){
+      if(men1){ const nuevo = S.data.alumnos.find(x=>!antesA.has(x.id));
+        if(nuevo) await ejecutar('registrarPago', { alumnoId:nuevo.id, concepto:'Mensualidad', monto:vM, fecha:hoy(), medio }, '¡Alumno inscrito con matrícula y mensualidad! 🎉'); }
+      render();
+      const nuevos = f.dataset.id ? [] : S.data.pagos.filter(p=>!antesP.has(p.id)).map(p=>p.id);
+      nuevos.length ? hojaComprobante(nuevos) : cerrarHoja();
+    }
   }
   if(f.id==='precioForm'){
     const a = S.data.alumnos.find(x=>x.id===f.dataset.id); if(!a) return;
@@ -1739,8 +1884,16 @@ sheet.addEventListener('submit', async e=>{
     if(await ejecutar('guardarAlumno', d, `Precio actualizado: ${soles(vM)} al mes`)){ hojaPerfil(a.id); render(); }
   }
   if(f.id==='pagoForm'){
-    const d = { alumnoId:$('#pAl').value, concepto:f.querySelector('input[name=pCon]:checked')?.value, monto:$('#pMonto').value, fecha:$('#pFecha').value, medio:f.querySelector('input[name=pMed]:checked')?.value };
-    if(await ejecutar('registrarPago', d, 'Pago registrado 💰')){ cerrarHoja(); render(); }
+    const con = f.querySelector('input[name=pCon]:checked')?.value;
+    const d = { alumnoId:$('#pAl').value, concepto:con, monto:$('#pMonto').value, fecha:$('#pFecha').value, medio:f.querySelector('input[name=pMed]:checked')?.value };
+    const antes = new Set(S.data.pagos.map(p=>p.id));
+    let ok;
+    if(con==='Ambos'){
+      if(!(Number($('#pMontoMat').value)>0)){ toast('Escribe el monto de la matrícula', true); return; }
+      ok = await ejecutar('registrarPago', { ...d, concepto:'Matrícula', monto:$('#pMontoMat').value }, '')
+        && await ejecutar('registrarPago', { ...d, concepto:'Mensualidad' }, 'Matrícula y mensualidad registradas 💰');
+    } else ok = await ejecutar('registrarPago', d, 'Pago registrado 💰');
+    if(ok){ render(); const nuevos = S.data.pagos.filter(p=>!antes.has(p.id)).map(p=>p.id); nuevos.length ? hojaComprobante(nuevos) : cerrarHoja(); }
   }
   if(f.id==='eduForm'){
     const d = { id:f.dataset.id||undefined, nombre:$('#eNom').value, celular:$('#eCel').value, pin:$('#ePin').value.trim(), turnos:$$('input[name=eTur]:checked', f).map(x=>x.value), activo: $('#eAct') ? $('#eAct').checked : true };
@@ -1795,6 +1948,9 @@ document.addEventListener('click', async e=>{
     case 'fMod': S.filtroModulo=Number(b.dataset.m); render(); break;
     case 'perfil': hojaPerfil(id); break;
     case 'cerrar': cerrarHoja(); break;
+    case 'verComprobante': hojaComprobante([id]); break;
+    case 'cpCompartir': compartirComprobante(); break;
+    case 'cpDescargar': descargarComprobante(); break;
     case 'nuevoAlumno': hojaAlumno(null, b.dataset.t); break;
     case 'editAlumno': hojaAlumno(id); break;
     case 'modulo': {
