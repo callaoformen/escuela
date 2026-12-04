@@ -680,7 +680,7 @@ const TURNOS = [
   { id:'MJ-M', dias:'Martes y Jueves',   franja:'Mañana', horario:'10:00 a. m. – 1:00 p. m.', wd:[2,4], color:'#4fa3f7', ic:'☀️' },
   { id:'MJ-T', dias:'Martes y Jueves',   franja:'Tarde',  horario:'3:00 – 6:00 p. m.',        wd:[2,4], color:'#9b7bf2', ic:'🌇' },
   { id:'SD-M', dias:'Sábados y Domingos',franja:'Mañana', horario:'10:00 a. m. – 1:00 p. m.', wd:[6,0], color:'#2ec4b6', ic:'☀️', inicio:'2026-11-21', ingreso:'2026-12-19' },
-  { id:'DFD',  dias:'Domingo Full Day',  franja:'Día completo', horario:'Un solo día a la semana', wd:[0], color:'#e85d9a', ic:'⭐', inicio:'2026-11-22', ingreso:'2026-12-20' }
+  { id:'DFD',  dias:'Domingo Full Day',  franja:'Día completo', horario:'Un solo día a la semana', wd:[0], color:'#e85d9a', ic:'⭐', inicio:'2026-11-29', ingreso:'2026-12-20' }
 ];
 const TMAP = Object.fromEntries(TURNOS.map(t=>[t.id,t]));
 const tNombre = id => { const t=TMAP[id]; if(!t) return id; return t.id==='DFD' ? 'Domingo Full Day' : `${t.dias} · ${t.franja}`; };
