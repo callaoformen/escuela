@@ -148,6 +148,14 @@ main{padding:18px 0 110px;overflow-x:hidden}
 .bar-row{display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;font-size:14px}
 .bar-row .track{height:14px;background:var(--panel-3);border-radius:99px;overflow:hidden}
 .bar-row .track i{display:block;height:100%;border-radius:99px;background:var(--mc)}
+.bar-btn{width:calc(100% + 8px);background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px 4px;margin:-6px -4px;border-radius:10px;cursor:pointer;grid-template-columns:96px 1fr 46px}
+.bar-btn:hover,.bar-btn:focus-visible{background:var(--panel-3)}
+.bar-chev{color:var(--gold);font-size:16px}
+.g-alum{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mc);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.g-alum > b{display:block;font-size:14px;margin-bottom:8px}
+.g-alum > div{display:flex;flex-wrap:wrap;gap:6px}
+.chip-al{background:var(--panel-3);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.chip-al small{color:var(--muted);font-weight:500}
 
 /* Turno detalle */
 .t-hero{border-radius:22px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 22%,#18150f),#15120c 75%);border:1px solid color-mix(in srgb,var(--tc) 45%,#3a3020)}
@@ -1128,8 +1136,8 @@ function vInicio(){
 
     <section class="sec"><div class="sec-h"><h2>Alumnos por módulo</h2></div>
       <div class="card"><div class="bars">${porMod.map(({m,n})=>`
-        <div class="bar-row" style="--mc:${m.color}"><span><b>Módulo ${m.n}</b></span><div class="track"><i style="width:${n/maxMod*100}%"></i></div><b class="num" style="text-align:right">${n}</b></div>`).join('')}
-      </div><p class="small dim" style="margin:12px 0 0">Cada módulo dura 1 mes. Así ves dónde está la mayoría de tus alumnos.</p></div>
+        <button class="bar-row bar-btn" style="--mc:${m.color}" data-act="hojaMod" data-m="${m.n}" aria-label="Ver las clases del módulo ${m.n}"><span><b>Módulo ${m.n}</b></span><div class="track"><i style="width:${n/maxMod*100}%"></i></div><b class="num" style="text-align:right">${n} <span class="bar-chev" aria-hidden="true">›</span></b></button>`).join('')}
+      </div><p class="small dim" style="margin:12px 0 0">Cada módulo dura 1 mes. <b style="color:var(--gold-soft)">Toca un módulo</b> para ver sus 8 clases y qué enseña el educador.</p></div>
     </section>
 
     <section class="sec"><details class="help"><summary>¿Cómo se usa el sistema? ›</summary><ol>
@@ -1233,7 +1241,11 @@ function vGuia(t, als){
   const m = MALLA_MOD(S.guiaMod), est = window.MALLA.estructuraClase || [];
   return `<div class="help" style="margin-bottom:12px">Elige el módulo y abre la clase que te toca. Cada clase dura 3 horas; los alumnos solo ven el título y lo que van a aprender.</div>
     <div class="g-mods" role="group" aria-label="Módulo">${window.MALLA.modulos.map(x=>{ const c=cuenta(x.n); return `<button class="g-mod" data-act="guiaMod" data-m="${x.n}" aria-pressed="${x.n===m.n}" style="--mc:${x.color}"><b>${x.n}</b><span>${c} alumno${c===1?'':'s'}</span></button>`; }).join('')}</div>
-    <section class="g-head" style="--mc:${m.color}">
+    ${htmlGuiaModulo(m, est)}`;
+}
+
+function htmlGuiaModulo(m, est){
+  return `<section class="g-head" style="--mc:${m.color}">
       <span class="g-badge">Módulo ${m.n} · Mes ${m.n}</span>
       <h2>${esc(m.titulo)}</h2>
       <p>${esc(m.competencia)}</p>
@@ -1255,6 +1267,17 @@ function vGuia(t, als){
         </dl>
       </details>`; }).join('')}</div>
     <div class="g-evalm" style="--mc:${m.color}"><b>Evaluación del módulo</b><p>${esc(m.evaluacion)}</p><p class="small muted" style="margin:6px 0 0">Cuando el alumno apruebe, ábrelo en <b>Módulos 1–6</b> y toca <b>Pasar al módulo ${Math.min(6,m.n+1)}</b>. Anota sus avances y puntos débiles en sus observaciones.</p></div>`;
+}
+
+/* Guía de un módulo en hoja (desde Inicio → Alumnos por módulo) */
+function hojaGuiaModulo(n){
+  if(!window.MALLA){ toast('No se pudo cargar la malla curricular', true); return; }
+  const m = MALLA_MOD(n); if(!m) return; const est = window.MALLA.estructuraClase || [];
+  const act = activos(S.data.alumnos), als = act.filter(a=>Number(a.modulo)===m.n).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  abrirHoja(`${hHead('Guía del módulo '+m.n, 'Toca una clase para ver qué se enseña y cómo')}
+    <div class="g-mods" role="group" aria-label="Cambiar de módulo" style="margin-bottom:12px">${window.MALLA.modulos.map(x=>{ const c=act.filter(a=>Number(a.modulo)===x.n).length; return `<button class="g-mod" data-act="hojaMod" data-m="${x.n}" aria-pressed="${x.n===m.n}" style="--mc:${x.color}"><b>${x.n}</b><span>${c} alumno${c===1?'':'s'}</span></button>`; }).join('')}</div>
+    ${als.length?`<div class="g-alum" style="--mc:${m.color}"><b>👥 ${als.length} alumno${als.length===1?'':'s'} en este módulo</b><div>${als.map(a=>`<button class="chip-al" data-act="perfil" data-id="${a.id}">${esc(a.nombre.split(' ').slice(0,2).join(' '))} <small>· ${esc(TMAP[a.turno]?.dias||'')}</small></button>`).join('')}</div></div>`:`<p class="small muted" style="margin:0 0 12px">Todavía no hay alumnos en este módulo.</p>`}
+    ${htmlGuiaModulo(m, est)}`);
 }
 
 /* ---------- Asistencia por turno y por fecha (dueño y educador) ---------- */
@@ -1923,6 +1946,7 @@ document.addEventListener('click', async e=>{
     case 'cambiarTurno': S.turno=b.dataset.t; S.guiaMod=null; S.attFecha=null; render(); break;
     case 'tab': S.tab=b.dataset.tab; if(!esDueno()) S.vista = S.tab==='asistencia'?'asistencia':S.tab==='guia'?'guia':'turno'; render(); break;
     case 'guiaMod': S.guiaMod=Number(b.dataset.m); render(); break;
+    case 'hojaMod': hojaGuiaModulo(b.dataset.m); break;
     case 'attDia': S.attFecha=b.dataset.f; S.att=cargarAtt(S.turno,S.attFecha); render(); break;
     case 'verClases': S.verClases = S.verClases===id ? null : id; hojaPerfil(id); break;
     case 'marcarUno': {
