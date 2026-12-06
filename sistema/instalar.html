@@ -39,6 +39,13 @@ input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line)
 <div class="top"><img src="../img/logo.png" alt=""><div><h1>Conectar con <span>Google</span></h1></div></div>
 <p class="lead">Se hace <b>una sola vez</b>. Así tus alumnos, asistencias y pagos se guardan en una hoja privada de tu Google Drive y tus educadores pueden entrar desde su celular.</p>
 <span class="time">⏱ Unos 5 minutos</span>
+<div class="tip" id="actualizar" style="border-color:var(--gold)"><b>🔄 ¿Ya tienes el sistema funcionando y solo quieres ACTUALIZARLO?</b> (no cambia tu enlace ni tus datos)
+  <ol style="margin:8px 0 0;padding-left:20px;line-height:1.6">
+    <li>Toca <b>Copiar código</b> (paso 2, más abajo).</li>
+    <li>Abre tu proyecto en <a href="https://script.google.com/home" target="_blank" rel="noopener" style="color:var(--gold-soft)">script.google.com</a>, borra todo el código y pega el nuevo. Toca 💾 <b>Guardar</b>.</li>
+    <li>Arriba a la derecha: <b class="k">Implementar</b> → <b class="k">Gestionar implementaciones</b> → toca el lápiz ✏️ → en <b>Versión</b> elige <b class="k">Nueva versión</b> → <b class="k">Implementar</b>.</li>
+  </ol>
+  <p style="margin:8px 0 0">No crees una implementación nueva: así tu enlace sigue siendo el mismo.</p></div>
 <div class="tip">💻 Hazlo mejor desde una <b>computadora</b>. Si solo tienes celular, abre los enlaces en <b>Chrome</b> y activa <b>⋮ → Sitio para computadoras</b>.</div>
 
 <ol class="steps">
@@ -137,6 +144,8 @@ var CORE = (function () {
       if (!a) { a = { id: uid(), creado: hoy(), estado: 'Activo', notas: '' }; db.alumnos.push(a); }
       a.nombre = nombre; a.celular = txt(d.celular, 15).replace(/[^\d+]/g, ''); a.turno = d.turno;
       a.modulo = modulo; a.fechaInicio = fecha;
+      if (d.ingreso !== undefined) { var ig = parseInt(d.ingreso, 10) || 1; a.ingreso = (ig &gt; 1 &amp;&amp; ig &lt;= 6) ? ig : ''; }
+      if (d.matPrevia !== undefined) a.matPrevia = d.matPrevia ? 'si' : '';
       if (d.mensualidad !== undefined) { var mp = Number(d.mensualidad); a.mensualidad = mp &gt; 0 ? mp : ''; }
       if (d.matricula !== undefined) { var mm = Number(d.matricula); a.matricula = mm &gt; 0 ? mm : ''; }
       if (d.estado === 'Activo' || d.estado === 'Retirado' || d.estado === 'Egresado') a.estado = d.estado;
@@ -262,7 +271,7 @@ var SHEET_ID = '1WfRjx0BnOLy3h47_s4-Ts3uAEC9N2rtrrDBo9PJyNE4';
 CORE.setHoy(function () { return Utilities.formatDate(new Date(), 'America/Lima', 'yyyy-MM-dd'); });
 
 var TABLAS = {
-  alumnos:    { hoja: 'Alumnos',    cols: ['id', 'nombre', 'celular', 'turno', 'modulo', 'fechaInicio', 'estado', 'creado', 'notas', 'mensualidad', 'matricula', 'pin'] },
+  alumnos:    { hoja: 'Alumnos',    cols: ['id', 'nombre', 'celular', 'turno', 'modulo', 'fechaInicio', 'estado', 'creado', 'notas', 'mensualidad', 'matricula', 'pin', 'ingreso', 'matPrevia'] },
   asistencia: { hoja: 'Asistencia', cols: ['id', 'fecha', 'turno', 'alumnoId', 'estado', 'por', 'ts'] },
   pagos:      { hoja: 'Pagos',      cols: ['id', 'fecha', 'alumnoId', 'concepto', 'monto', 'medio', 'por', 'ts'] },
   educadores: { hoja: 'Educadores', cols: ['id', 'nombre', 'celular', 'pin', 'turnos', 'activo'] },

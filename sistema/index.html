@@ -151,6 +151,7 @@ main{padding:18px 0 110px;overflow-x:hidden}
 .bar-btn{width:calc(100% + 8px);background:none;border:0;color:inherit;font:inherit;text-align:left;padding:6px 4px;margin:-6px -4px;border-radius:10px;cursor:pointer;grid-template-columns:96px 1fr 46px}
 .bar-btn:hover,.bar-btn:focus-visible{background:var(--panel-3)}
 .bar-chev{color:var(--gold);font-size:16px}
+.ing-box{background:rgba(227,167,47,.1);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:-4px 0 14px}.ing-box p{font-size:13px;color:var(--muted);margin:6px 0 10px}.ing-box .switch{margin:6px 0}
 .g-alum{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mc);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .g-alum > b{display:block;font-size:14px;margin-bottom:8px}
 .g-alum > div{display:flex;flex-wrap:wrap;gap:6px}
@@ -564,6 +565,8 @@ var CORE = (function () {
       if (!a) { a = { id: uid(), creado: hoy(), estado: 'Activo', notas: '' }; db.alumnos.push(a); }
       a.nombre = nombre; a.celular = txt(d.celular, 15).replace(/[^\d+]/g, ''); a.turno = d.turno;
       a.modulo = modulo; a.fechaInicio = fecha;
+      if (d.ingreso !== undefined) { var ig = parseInt(d.ingreso, 10) || 1; a.ingreso = (ig > 1 && ig <= 6) ? ig : ''; }
+      if (d.matPrevia !== undefined) a.matPrevia = d.matPrevia ? 'si' : '';
       if (d.mensualidad !== undefined) { var mp = Number(d.mensualidad); a.mensualidad = mp > 0 ? mp : ''; }
       if (d.matricula !== undefined) { var mm = Number(d.matricula); a.matricula = mm > 0 ? mm : ''; }
       if (d.estado === 'Activo' || d.estado === 'Retirado' || d.estado === 'Egresado') a.estado = d.estado;
@@ -871,9 +874,31 @@ function educadoresDe(turno){ return (S.data.educadores||[]).filter(e=>String(e.
 function precioMens(a){ const v=Number(a?.mensualidad); return v>0 ? v : (Number(S.data.config.mensualidad)||197); }
 function precioMat(a){ const v=Number(a?.matricula); return v>0 ? v : (Number(S.data.config.matricula)||59); }
 function esPrecioEspecial(a){ return precioMens(a)!==(Number(S.data.config.mensualidad)||197) || precioMat(a)!==(Number(S.data.config.matricula)||59); }
+/* Ingreso directo a un módulo avanzado: los módulos anteriores quedan convalidados (no se cobran) */
+const RX_ING = /Ingresó directo al Módulo (\d)/;
+function ingresoDe(a){
+  if(!a) return 1; const v = parseInt(a.ingreso,10); if(v>1 && v<=6) return v;
+  const n = (S.data.notas||[]).find(x=>x.alumnoId===a.id && RX_ING.test(x.texto||''));
+  return n ? Number(n.texto.match(RX_ING)[1]) : 1;
+}
+function matPrevia(a){ return !!a && (a.matPrevia==='si' || (S.data.notas||[]).some(x=>x.alumnoId===a.id && RX_ING.test(x.texto||'') && /matrícula pagada antes/i.test(x.texto))); }
+function notaIngreso(m, matPrev){ return `📌 Ingresó directo al Módulo ${m}. ${m>2?`Módulos 1 a ${m-1} convalidados`:'Módulo 1 convalidado'} (no se cobra${m>2?'n':''}).${matPrev?' Matrícula pagada antes.':''}`; }
+function hojaConvalidar(id){
+  const a = S.data.alumnos.find(x=>x.id===id); if(!a) return; const max = Number(a.modulo)||1;
+  abrirHoja(`${hHead('Convalidar módulos', esc(a.nombre))}
+    <form id="convForm" data-id="${a.id}">
+      <div class="field"><span class="lbl">¿En qué módulo ingresó a la escuela?</span><div class="mod-pick">
+        ${[2,3,4,5,6].filter(n=>n<=max).map(n=>`<label class="opt"><input type="radio" name="cvMod" value="${n}" ${n===max?'checked':''}><span>${n}</span></label>`).join('')}</div>
+        <span class="small dim">Los módulos anteriores a ese quedan convalidados: no se cobran y en su aula aparecen como completados.</span></div>
+      <label class="switch" style="margin:4px 0 8px"><span><b>Ya pagó su matrícula antes</b><br><span class="small muted">No se le cobrará matrícula</span></span><input type="checkbox" id="cvMat" ${S.data.pagos.some(p=>p.alumnoId===a.id&&p.concepto==='Matrícula')?'':'checked'}></label>
+      <label class="switch" style="margin:0 0 14px"><span><b>Sí, estoy seguro</b></span><input type="checkbox" id="cvOk"></label>
+      <button class="btn btn-gold btn-block" type="submit">Convalidar</button>
+    </form>`);
+}
+function cuotasDe(a){ return Math.max(1, (Number(S.data.config.cuotas)||6) - (ingresoDe(a)-1)); }
 /* Cronograma de cuotas desde la fecha de inicio: cada pago de mensualidad cubre la cuota más antigua pendiente */
 function cronograma(a){
-  const c = S.data.config, N = Number(c.cuotas)||6, D = Number(c.dias)||28, mens = precioMens(a), H = hoy();
+  const c = S.data.config, N = cuotasDe(a), D = Number(c.dias)||28, mens = precioMens(a), H = hoy(), ing = ingresoDe(a);
   const pagos = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad').sort((x,y)=>x.fecha.localeCompare(y.fecha));
   let siguienteMarcada = false;
   return Array.from({length:N}, (_,i)=>{
@@ -883,15 +908,15 @@ function cronograma(a){
     else if(falta < 0) st = 'vencida';
     else if(!siguienteMarcada){ st = falta===0 ? 'hoy' : 'proxima'; siguienteMarcada = true; }
     else st = 'pendiente';
-    return { n:i+1, fecha, falta, monto: pago ? Number(pago.monto)||mens : mens, st, pago };
+    return { n:i+1, mod: ing+i, fecha, falta, monto: pago ? Number(pago.monto)||mens : mens, st, pago };
   });
 }
 const CRONO_ST = { pagada:['b-ok','✓ Pagada'], vencida:['b-bad','Vencida'], hoy:['b-warn','Vence hoy'], proxima:['b-gold','Próxima'], pendiente:['','Pendiente'] };
 function estadoPago(a){
-  const c = S.data.config; const mens = precioMens(a), mat = precioMat(a), N = Number(c.cuotas)||6, D = Number(c.dias)||28;
+  const c = S.data.config; const mens = precioMens(a), mat = precioMat(a), N = cuotasDe(a), D = Number(c.dias)||28;
   const ps = S.data.pagos.filter(p=>p.alumnoId===a.id);
   const pagadas = ps.filter(p=>p.concepto==='Mensualidad').length;
-  const matOk = ps.some(p=>p.concepto==='Matrícula');
+  const matOk = matPrevia(a) || ps.some(p=>p.concepto==='Matrícula');
   const dias = dEntre(a.fechaInicio, hoy());
   const vencidas = dias<0 ? 0 : Math.min(N, Math.floor(dias/D)+1);
   const proximo = pagadas>=N ? null : addD(a.fechaInicio, D*pagadas);
@@ -962,6 +987,19 @@ function render(){
     </div></nav>`;
 }
 
+function actIngBox(){
+  const box = $('#fIngBox'); if(!box) return;
+  const m = Number(document.querySelector('#alumnoForm input[name=fMod]:checked')?.value)||1;
+  box.hidden = m<=1; if(m<=1){ $('#fIngOk').checked=false; return; }
+  box.querySelector('b').textContent = `⚠️ ¿Seguro que lo inscribes directo en el Módulo ${m}?`;
+  box.querySelector('p').innerHTML = `${m>2?`Los módulos 1 a ${m-1} quedarán`:'El módulo 1 quedará'} <b>convalidado${m>2?'s':''}</b>: no se le cobra${m>2?'n':''} y en su aula aparece${m>2?'n':''} como completado${m>2?'s':''}. Solo pagará mensualidades desde el Módulo ${m} (${7-m} cuota${7-m===1?'':'s'}).`;
+}
+document.addEventListener('change', e=>{
+  const t = e.target;
+  if(t.name==='fMod') actIngBox();
+  if(t.id==='fMatPrev' && t.checked && $('#fMat')) $('#fMat').checked = false;
+  if(t.id==='fMat' && t.checked && $('#fMatPrev')) $('#fMatPrev').checked = false;
+});
 document.addEventListener('change', e=>{
   const t = e.target; if(t.name!=='pCon' && t.id!=='pAl') return;
   const f = t.closest('#pagoForm'); if(!f) return;
@@ -1025,11 +1063,11 @@ function vTemario(){
   const actual = Number(a.modulo)||1;
   if(!S.temMod) S.temMod = actual;
   const m = MALLA_MOD(S.temMod) || window.MALLA.modulos[0];
-  const estado = n => n<actual ? 'Hecho ✓' : n===actual ? 'Ahora' : 'Próximo';
+  const ing = ingresoDe(a), estado = n => n<ing ? 'Convalidado' : n<actual ? 'Hecho ✓' : n===actual ? 'Ahora' : 'Próximo';
   return `<div class="page-title"><div><p class="kicker">Tu temario</p><h1>Mis clases</h1><p>6 módulos, uno por mes. Cada módulo tiene 8 clases de 3 horas. Toca una clase para ver lo que vas a aprender.</p></div></div>
     <div class="g-mods" role="group" aria-label="Módulo">${window.MALLA.modulos.map(x=>`<button class="g-mod" data-act="temMod" data-m="${x.n}" aria-pressed="${x.n===m.n}" style="--mc:${x.color}"><b>${x.n<actual?'✓':x.n}</b><span>${estado(x.n)}</span></button>`).join('')}</div>
     <section class="g-head" style="--mc:${m.color}">
-      <span class="g-badge">Módulo ${m.n} · Mes ${m.n}</span> ${m.n===actual?'<span class="badge b-gold" style="margin-left:6px">📍 Estás aquí</span>':m.n<actual?'<span class="badge b-ok" style="margin-left:6px">Ya lo pasaste</span>':''}
+      <span class="g-badge">Módulo ${m.n} · Mes ${m.n}</span> ${m.n===actual?'<span class="badge b-gold" style="margin-left:6px">📍 Estás aquí</span>':m.n<ing?'<span class="badge b-ok" style="margin-left:6px">Convalidado ✓</span>':m.n<actual?'<span class="badge b-ok" style="margin-left:6px">Ya lo pasaste</span>':''}
       <h2>${esc(m.titulo)}</h2>
       <p>${esc(m.competencia)}</p>
       <div class="g-facts"><span>${m.clases.length} clases</span><span>${m.clases.length*(window.MALLA.horasPorClase||3)} horas</span><span>🎯 ${esc(m.meta)}</span></div>
@@ -1662,7 +1700,7 @@ function htmlClases(a, editable){ const cl = clasesAlumno(a), pasadas = cl.filte
         ${pasadas.length>6?`<button class="btn btn-ghost btn-sm btn-block" style="margin-top:8px" data-act="verClases" data-id="${a.id}">${todas?'Ver menos':`Ver todas ${editable?'sus':'tus'} clases (${pasadas.length})`}</button>`:''}`; }
 function htmlPagos(a, editable){
   const p = estadoPago(a); const cr = cronograma(a), mens = precioMens(a), mat = precioMat(a);
-      const totalCurso = mat + cr.reduce((x,k)=>x+k.monto,0);
+      const totalCurso = (matPrevia(a)?0:mat) + cr.reduce((x,k)=>x+k.monto,0);
       const pagado = p.pagos.filter(x=>x.concepto==='Mensualidad'||x.concepto==='Matrícula').reduce((x,y)=>x+Number(y.monto||0),0);
       return `<div class="box"><h3>Pagos</h3>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="badge ${p.cls}" style="font-size:14px">${p.estado}</span><span class="small muted">${p.deuda?`Debe <b style="color:var(--text)">${soles(p.deuda)}</b>`:''}</span></div>
@@ -1679,14 +1717,18 @@ function htmlPagos(a, editable){
       <p class="crono-t">📅 Cronograma de pagos</p>
       <div>
         <div class="crono-row ${p.matOk?'pagada':'vencida'}"><span class="crono-n">M</span>
-          <span class="cr-tx"><b>Matrícula</b><span>Al inscribirse · ${fCorta(a.fechaInicio)}</span></span>
+          <span class="cr-tx"><b>Matrícula</b><span>${matPrevia(a)?'Pagada antes de entrar al sistema':'Al inscribirse · '+fCorta(a.fechaInicio)}</span></span>
           <span class="cr-r"><b>${soles(mat)}</b><span class="badge ${p.matOk?'b-ok':'b-bad'}">${p.matOk?'✓ Pagada':'Pendiente'}</span></span></div>
+        ${ingresoDe(a)>1?`<div class="crono-row pagada"><span class="crono-n">✓</span>
+          <span class="cr-tx"><b>Módulo${ingresoDe(a)>2?'s 1 a '+(ingresoDe(a)-1):' 1'} · convalidado${ingresoDe(a)>2?'s':''}</b><span>Ingresó directo al Módulo ${ingresoDe(a)} · no se cobra</span></span>
+          <span class="cr-r"><b>S/ 0</b><span class="badge b-ok">Convalidado</span></span></div>`:''}
         ${cr.map(k=>{ const [cls,txt]=CRONO_ST[k.st]; const cuando = k.pago ? `Pagó el ${fCorta(k.pago.fecha)}` : k.st==='vencida' ? `Venció hace ${-k.falta} día${k.falta===-1?'':'s'}` : k.falta===0 ? 'Hoy' : `En ${k.falta} día${k.falta===1?'':'s'}`; return `
         <div class="crono-row ${k.st}"><span class="crono-n">${k.n}</span>
-          <span class="cr-tx"><b>Cuota ${k.n} · ${cap(pISO(k.fecha).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}))}</b><span>${cuando}</span></span>
+          <span class="cr-tx"><b>Cuota ${k.n}${ingresoDe(a)>1?' · Mód. '+k.mod:''} · ${cap(pISO(k.fecha).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}))}</b><span>${cuando}</span></span>
           <span class="cr-r"><b>${soles(k.monto)}</b><span class="badge ${cls}">${txt}</span></span></div>`; }).join('')}
       </div>
       ${p.pagos.length?`<p class="crono-t">🧾 ${editable?'Pagos registrados':'Pagos que hiciste'}</p><div>${p.pagos.slice(0,8).map(x=>`<div class="pay-row"><span>${fCorta(x.fecha)} · ${esc(x.concepto)} <span class="dim">(${esc(x.medio)})</span></span><span style="display:flex;gap:8px;align-items:center"><b>${soles(x.monto)}</b><button class="icon-btn" style="width:30px;height:30px;font-size:13px" data-act="verComprobante" data-id="${x.id}" aria-label="Ver comprobante" title="Comprobante">🧾</button>${editable?`<button class="icon-btn" style="width:30px;height:30px;font-size:12px" data-act="borrarPago" data-id="${x.id}" data-al="${a.id}" aria-label="Borrar pago">🗑</button>`:''}</span></div>`).join('')}</div>`:''}
+      ${editable && Number(a.modulo)>1 && ingresoDe(a)===1 ? `<div class="ing-box" style="margin:12px 0 0"><b>¿Entró directo a un módulo avanzado?</b><p>Si ${esc(a.nombre.split(' ')[0])} no empezó en el Módulo 1, convalida los módulos anteriores para que no le aparezcan como deuda.</p><button class="btn btn-line btn-sm" data-act="convalidar" data-id="${a.id}">Convalidar módulos anteriores</button></div>`:''}
       ${editable?`<button class="btn btn-gold btn-sm btn-block" style="margin-top:10px" data-act="nuevoPago" data-id="${a.id}">+ Registrar pago</button>`:`<a class="btn btn-wa btn-sm btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink(WA_ESCUELA, `[ALUMNO - PAGOS] Hola, soy ${a.nombre} y tengo una consulta sobre mis pagos.`)}">Consultar mis pagos por WhatsApp</a>`}</div>`; }
 function htmlAcceso(a){
   const tiene = !!a.pin, ver = S.verPinAl===a.id, nom = a.nombre.split(' ')[0];
@@ -1764,7 +1806,13 @@ function hojaAlumno(id, turnoDef){
         ${TURNOS.map(t=>`<label class="opt"><input type="radio" name="fTurno" value="${t.id}" ${tSel===t.id?'checked':''} required><span><i>${t.ic}</i><span><b>${esc(t.dias)}</b><small>${t.franja} · ${t.horario}${porIniciar(t.id)?` · <b style="color:#2ec4b6">inicia ${fCorta(inicioTurno(t.id))}</b>`:ingresoTurno(t.id)?` · <b style="color:#2ec4b6">nuevos ingresan ${fCorta(ingresoTurno(t.id))}</b>`:''}</small></span></span></label>`).join('')}</div></div>
       <div class="field"><span class="lbl">Módulo en que está</span><div class="mod-pick">
         ${MODULOS.map(m=>`<label class="opt"><input type="radio" name="fMod" value="${m.n}" ${(Number(a?.modulo)||1)===m.n?'checked':''}><span style="${''}">${m.n}</span></label>`).join('')}</div>
-        <span class="small dim">Si es nuevo, déjalo en 1.</span></div>
+        <span class="small dim">${a?'Para pasarlo al siguiente módulo cada mes también puedes usar su perfil.':'Si empieza desde cero, déjalo en 1. Si ya viene avanzado, elige su módulo.'}</span></div>
+      ${!a?`<div class="ing-box" id="fIngBox" hidden>
+        <b>⚠️ ¿Seguro que lo inscribes directo en el Módulo <span data-ing="n">2</span>?</b>
+        <p>El <span data-ing="prev">Módulo 1</span> quedará <b>convalidado</b>: no se le cobra y en su aula aparece como completado. Solo pagará mensualidades desde el Módulo <span data-ing="n">2</span>.</p>
+        <label class="switch"><span><b>Sí, estoy seguro</b></span><input type="checkbox" id="fIngOk"></label>
+        <label class="switch"><span><b>Ya pagó su matrícula antes</b><br><span class="small muted">No se le cobrará matrícula</span></span><input type="checkbox" id="fMatPrev"></label>
+      </div>`:''}
       <div class="field"><label for="fIni">Fecha de inicio</label><input id="fIni" type="date" value="${esc(a?.fechaInicio||fechaNuevo(tSel)||hoy())}"${!a&&fechaNuevo(tSel)?` data-auto="${fechaNuevo(tSel)}"`:''}><span class="small dim">Desde esta fecha se cuentan las mensualidades cada 28 días.</span></div>
       <div class="field" style="margin-bottom:6px"><span class="lbl">Precio para este alumno</span>
         <div class="grid g2"><div><label for="fMens" class="small muted">Mensualidad (S/)</label><input id="fMens" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMens(a))}" style="width:100%;margin-top:4px"></div>
@@ -1780,7 +1828,7 @@ function hojaAlumno(id, turnoDef){
 
 function hojaPrecio(id){
   const a = S.data.alumnos.find(x=>x.id===id); if(!a) return;
-  const c = S.data.config, N = Number(c.cuotas)||6;
+  const c = S.data.config, N = cuotasDe(a);
   const pagadas = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad').length;
   abrirHoja(`${hHead('Precio del alumno', esc(a.nombre))}
     <form id="precioForm" data-id="${a.id}">
@@ -1796,7 +1844,7 @@ function hojaPrecio(id){
 }
 function precioTotal(){
   const a = S.data.alumnos.find(x=>x.id===$('#precioForm')?.dataset.id); if(!a) return;
-  const N = Number(S.data.config.cuotas)||6, mens = Number($('#prMens').value)||0, mat = Number($('#prMat').value)||0;
+  const N = cuotasDe(a), mens = Number($('#prMens').value)||0, mat = matPrevia(a) ? 0 : (Number($('#prMat').value)||0);
   const pagos = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad').sort((x,y)=>x.fecha.localeCompare(y.fecha));
   let tot = mat; for(let i=0;i<N;i++) tot += pagos[i] ? Number(pagos[i].monto)||mens : mens;
   $('#prTotal').textContent = soles(tot);
@@ -1877,6 +1925,14 @@ app.addEventListener('change', e=>{
 
 sheet.addEventListener('submit', async e=>{
   e.preventDefault(); const f = e.target;
+  if(f.id==='convForm'){
+    const a = S.data.alumnos.find(x=>x.id===f.dataset.id); if(!a) return;
+    const m = Number(f.querySelector('input[name=cvMod]:checked')?.value)||0, mp = $('#cvMat').checked;
+    if(!m){ toast('Elige el módulo en que ingresó', true); return; }
+    if(!$('#cvOk').checked){ toast('Confirma que estás seguro', true); return; }
+    const d = { id:a.id, nombre:a.nombre, celular:a.celular, turno:a.turno, modulo:a.modulo, fechaInicio:a.fechaInicio, estado:a.estado, ingreso:m, matPrevia:mp };
+    if(await ejecutar('guardarAlumno', d, '') && await ejecutar('agregarNota', { alumnoId:a.id, texto: notaIngreso(m, mp) }, `Listo: módulos anteriores convalidados ✓`)){ render(); hojaPerfil(a.id); }
+  }
   if(f.id==='alumnoForm'){
     const turno = f.querySelector('input[name=fTurno]:checked')?.value;
     if(!turno){ toast('Elige un turno', true); return; }
@@ -1888,10 +1944,17 @@ sheet.addEventListener('submit', async e=>{
     d.mensualidad = vM===Number(cfg.mensualidad) ? 0 : vM;
     d.matricula = vMat===Number(cfg.matricula) ? 0 : vMat;
     const medio = f.querySelector('input[name=fMed]:checked')?.value || 'Plin';
-    if(!f.dataset.id && $('#fMat')?.checked){ d.pagoMatricula = true; d.montoMatricula = vMat; d.medio = medio; }
+    const ingDir = !f.dataset.id && Number(d.modulo) > 1, matPrev = ingDir && $('#fMatPrev')?.checked;
+    if(ingDir){
+      if(!$('#fIngOk')?.checked){ toast(`Confirma que estás seguro de inscribirlo directo en el Módulo ${d.modulo}`, true); $('#fIngBox')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+      d.ingreso = Number(d.modulo); d.matPrevia = !!matPrev;
+    }
+    if(!f.dataset.id && $('#fMat')?.checked && !matPrev){ d.pagoMatricula = true; d.montoMatricula = vMat; d.medio = medio; }
     const men1 = !f.dataset.id && $('#fMen1')?.checked;
     const antesP = new Set(S.data.pagos.map(p=>p.id)), antesA = new Set(S.data.alumnos.map(x=>x.id));
     if(await ejecutar('guardarAlumno', d, f.dataset.id?'Datos actualizados':'¡Alumno inscrito! 🎉')){
+      if(ingDir){ const nuevo = S.data.alumnos.find(x=>!antesA.has(x.id));
+        if(nuevo) await ejecutar('agregarNota', { alumnoId:nuevo.id, texto: notaIngreso(Number(d.modulo), matPrev) }, ''); }
       if(men1){ const nuevo = S.data.alumnos.find(x=>!antesA.has(x.id));
         if(nuevo) await ejecutar('registrarPago', { alumnoId:nuevo.id, concepto:'Mensualidad', monto:vM, fecha:hoy(), medio }, '¡Alumno inscrito con matrícula y mensualidad! 🎉'); }
       render();
@@ -1988,6 +2051,7 @@ document.addEventListener('click', async e=>{
       break; }
     case 'nuevoPago': hojaPago(id); break;
     case 'precio': hojaPrecio(id); break;
+    case 'convalidar': hojaConvalidar(id); break;
     case 'prQuick': $('#prMens').value = b.dataset.v; precioTotal(); break;
     case 'prEstandar': $('#prMens').value = S.data.config.mensualidad; $('#prMat').value = S.data.config.matricula; precioTotal(); break;
     case 'borrarPago': if(confirmar('¿Borrar este pago?') && await ejecutar('borrarPago', { id }, 'Pago borrado')){ hojaPerfil(b.dataset.al); render(); } break;
