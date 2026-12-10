@@ -472,6 +472,101 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   .rv-io .reveal{opacity:0;transform:translateY(24px) scale(.985);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
   .rv-io .reveal.in{opacity:1;transform:none}
 }
+
+/* === 10 dic (2): versión compacta para celular — la página bajó de ~22 a ~11 pantallas === */
+section{padding:42px 0}
+.grid,.price-box,.loc,.gal,.tgrid,.spec-grid{margin-top:20px}
+.lead{margin-top:10px}
+.hero2{padding:18px 0 34px}
+.hero-grid{gap:16px}
+.escudo{width:118px}
+.h-top{gap:10px}
+.phone{width:min(60vw,250px)}
+@media (min-width:860px){.escudo{width:170px}.phone{width:300px}}
+.feat-vid{width:min(66vw,300px)}
+.feat{gap:20px}
+/* Alumnas: foto ancha + 2 videos lado a lado */
+.gal{gap:10px}
+.gal-foto img{aspect-ratio:16/10;object-position:50% 58%}
+.gal-vid video{aspect-ratio:3/4}
+@media (min-width:760px){.gal-vid video{aspect-ratio:9/16}}
+.gal-cta{margin-top:16px}
+/* Por qué elegirnos: 2 columnas, solo títulos */
+section[aria-labelledby="por-que"] .grid{grid-template-columns:1fr 1fr;gap:10px}
+section[aria-labelledby="por-que"] .card{padding:14px;display:flex;flex-direction:column;gap:8px}
+section[aria-labelledby="por-que"] .card h3{font-size:16px;margin:0}
+section[aria-labelledby="por-que"] .card p{display:none}
+section[aria-labelledby="por-que"] .ico{width:38px;height:38px}
+@media (min-width:760px){section[aria-labelledby="por-que"] .grid{grid-template-columns:repeat(3,1fr)}section[aria-labelledby="por-que"] .card p{display:block;font-size:15px}}
+/* Clase gratuita: pasos en una línea, video más chico */
+.gratis{gap:18px}
+.gratis-vid{width:min(58vw,280px)}
+.g-pasos{margin-top:14px;gap:8px}
+.g-pasos li{padding:9px 12px;grid-template-columns:32px 1fr}
+.g-pasos li::before{width:32px;height:32px;font-size:18px;border-radius:10px;grid-row:auto}
+.g-pasos span{display:none}
+.gratis-btn{margin-top:14px}
+/* Temario */
+.m-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin-top:16px}
+.m-stats div{padding:10px 4px;border-radius:12px}
+.m-stats b{font-size:26px}
+.m-stats span{font-size:10.5px;letter-spacing:.03em}
+.m-head{padding:16px 16px 14px}
+.m-head h3{margin:8px 0 6px}
+.m-comp{font-size:15px}
+.m-meta{margin-top:10px}
+.m-prog{margin-top:10px}
+.malla:not(.det) .m-clases{padding:12px;gap:6px}
+.malla:not(.det) .m-clase{padding:7px 12px;border-radius:12px}
+.malla:not(.det) .m-clase h4{font-size:15px}
+.malla:not(.det) .m-num{transform:scale(.85)}
+.m-det{margin:0 12px 14px;width:calc(100% - 24px);min-height:44px}
+.m-nav{padding-top:0}
+.plat-cta{margin-top:16px;padding:12px 14px}
+.promo-wrap{margin-top:20px}
+/* Turnos compactos */
+.tgrid{gap:10px}
+.tcard{padding:12px 14px;gap:10px}
+.tc-top{position:absolute;top:10px;right:12px}
+.tc-grupo{display:none}
+.tc-falta{font-size:12px;padding:3px 9px}
+.tc-cal{width:54px}
+.tc-cal b{font-size:24px}
+.tcard h3{font-size:18px}
+.tc-hora{font-size:14px}
+.tc-ini{padding-right:96px}
+.tc-btn{min-height:44px;font-size:15px}
+/* Precio */
+.price-box{padding:20px;gap:14px}
+.price-row{gap:18px}
+.price-row b{font-size:46px}
+.months,.months-label{display:none}
+.price-box > div > div[style]{margin-top:0!important}
+.checks{gap:6px;font-size:15px}
+.insc{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.insc li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;font-weight:600;line-height:1.25;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px}
+.insc b{font-family:var(--display);width:28px;height:28px;border-radius:9px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:16px}
+/* Especializaciones plegadas */
+.spec-det{margin-top:16px;border-color:var(--gold);background:linear-gradient(135deg,rgba(227,167,47,.14),var(--panel))}
+.spec-det > summary{min-height:auto;padding:14px 0}
+.spec-det > summary > span{display:flex;flex-direction:column;gap:3px}
+.spec-det > summary b{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:18px;color:var(--gold-soft)}
+.spec-det > summary small{font-weight:500;font-size:14px;color:var(--muted)}
+.spec-det[open]{padding-bottom:16px}
+.spec-det .spec-grid{margin-top:4px}
+/* Preguntas, ubicación, cierre */
+details{margin-top:8px}
+summary{min-height:50px;font-size:16px}
+.loc{gap:10px}
+.loc .card{padding:16px}
+.loc .links{margin-top:10px}
+.loc .btn{min-height:46px;font-size:15px}
+.closing{padding:44px 0}
+.pz-end{margin-top:10px}
+.gal-foto img{height:auto}
+@media (min-width:760px){.gal-foto img{height:100%}}
+.malla:not(.det) .m-meta{display:none}
+@media (max-width:620px){.plat-tx > span{display:none}.plat-cta{flex-wrap:nowrap;gap:10px}.plat-tx{flex:1 1 0}.plat-tx b{font-size:16px;line-height:1.15}.plat-ic{display:none}.plat-go{width:auto!important;padding:10px 14px;font-size:14px;white-space:nowrap}}
 </style>
 <script src="js/pixel.js?v=20261210" defer></script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1305602467145144&ev=PageView&noscript=1"></noscript>
@@ -497,15 +592,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
         <div class="step-bar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
         <div class="step-tag" aria-live="polite"><span class="step-n" id="stepN">Paso 1</span><span class="step-t" id="stepT">Degradado con máquina</span></div>
       </div>
-      <figcaption>Así se aprende en Callao For Men: un corte real, paso a paso.</figcaption>
     </figure>
     <div class="h-bottom">
-      <p class="lead">Desde cero, con práctica real desde la primera semana y certificado con la Municipalidad de Castilla.</p>
-      <ul class="hero-points">
-        <li>Clases 100% prácticas</li>
-        <li>Para hombres y mujeres</li>
-        <li>Turnos mañana, tarde y fin de semana</li>
-      </ul>
       <div class="ctas">
       <a class="btn btn-wa" href="https://wa.me/51936967506?text=%5BCURSO%20DE%20BARBER%C3%8DA%20-%206%20MESES%5D%20Hola%2C%20vi%20la%20p%C3%A1gina%20web%20y%20quiero%20separar%20mi%20vacante%20en%20el%20curso%20de%20barber%C3%ADa." target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg>
@@ -531,11 +619,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
       <p class="kicker">Míralo tú mismo</p>
       <h2 id="videos-t">¿Dónde estudiar <span class="g">barbería en Piura?</span></h2>
       <p class="lead">Dale play: Carla te cuenta lo que recibes al inscribirte en Callao For Men y cómo separar tu vacante.</p>
-      <ul class="feat-list">
-        <li data-rv style="--d:0"><span aria-hidden="true">✂️</span>Clases 100% prácticas, desde la primera semana</li>
-        <li data-rv style="--d:1"><span aria-hidden="true">👩‍🎓</span>Para hombres y mujeres, desde cero</li>
-        <li data-rv style="--d:2"><span aria-hidden="true">🎓</span>Certificado con la Municipalidad de Castilla</li>
-      </ul>
     </div>
     <div class="feat-vid" data-rv>
       <div class="vwrap">
@@ -667,12 +750,10 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   </div>
 </section>
 
-<div class="pz-box"><div class="pz-mid" role="note"><span class="pz-pin" aria-hidden="true">💈</span><span class="pz-tx"><b>Somos una escuela de barbería en Piura</b><span>Callao For Men es nuestro nombre, pero estamos en Castilla, Piura: Urb. Primavera, a una cuadra del Parque La Primavera.</span></span><a href="ubicacion/">📍 Ver mapa</a></div></div>
 <section id="turnos" aria-labelledby="horarios-t">
   <div class="wrap">
     <p class="kicker">Nuevos grupos · Horarios</p>
     <h2 id="horarios-t">Turnos que <span class="g">inician pronto</span></h2>
-    <p class="lead">Elige tu turno y separa tu vacante antes de que empiece el grupo. Te respondemos por WhatsApp.</p>
     <div class="tgrid">
       <article class="tcard reveal" id="t-sd" data-inicio="2026-12-19">
         <div class="tc-top"><span class="tc-grupo">Fin de semana</span><span class="tc-falta" data-falta></span></div>
@@ -732,26 +813,21 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
         <li class="note">Pagos por Plin al 936 967 506 (Brayan Ramos Sernaque).</li>
       </ul>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="pasos-t">
-  <div class="wrap">
-    <p class="kicker">Inscripción</p>
-    <h2 id="pasos-t">Inscríbete <span class="g">en 3 pasos</span></h2>
-    <ol class="steps">
-      <li ><div><b>Escríbenos por WhatsApp</b><span>Dinos qué turno prefieres y te confirmamos la fecha de inicio.</span></div></li>
-      <li ><div><b>Paga tu matrícula de S/ 59</b><span>Por Plin al 936 967 506. Con eso tu vacante queda separada.</span></div></li>
-      <li ><div><b>Empieza tus clases</b><span>En la primera clase recibes tu lista de materiales y conoces a tu educador.</span></div></li>
+    <ol class="insc" aria-label="Cómo inscribirte">
+      <li><b>1</b>Escríbenos por WhatsApp</li>
+      <li><b>2</b>Paga S/ 59 por Plin</li>
+      <li><b>3</b>Empieza tus clases</li>
     </ol>
   </div>
 </section>
+
 
 <section id="especializaciones" class="spec-sec" aria-labelledby="spec-t">
   <div class="wrap">
     <p class="kicker">¿Ya sabes cortar?</p>
     <h2 id="spec-t">Especializaciones <span class="g">de 1 mes</span></h2>
-    <p class="lead">Para barberos que quieren subir de nivel y ofrecer servicios que se cobran más. Dale play a cada video y mira con tus propios ojos lo que vas a aprender.</p>
+    <details class="spec-det">
+      <summary><span><b>Ondulación · Alisado · Módulo avanzado</b><small>Para barberos que quieren subir de nivel. Toca para ver videos, horarios y precios.</small></span></summary>
     <div class="spec-grid">
       <article class="spec reveal">
         <div class="vwrap">
@@ -800,10 +876,10 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
         </div>
       </article>
     </div>
+    </details>
   </div>
 </section>
 
-<div class="pz-box"><div class="pz-mid" role="note"><span class="pz-pin" aria-hidden="true">💈</span><span class="pz-tx"><b>Clases presenciales en Piura</b><span>Aprendes en nuestra barbería y escuela de Castilla, Piura, con clientes y modelos reales.</span></span><a href="ubicacion/">📍 Ver mapa</a></div></div>
 <section aria-labelledby="faq-t">
   <div class="wrap">
     <p class="kicker">Preguntas frecuentes</p>
