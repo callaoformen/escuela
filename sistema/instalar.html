@@ -280,8 +280,35 @@ var TABLAS = {
 var NUMERICOS = { modulo: 1, monto: 1, mensualidad: 1, matricula: 1 };
 var CONFIG_DEF = { pinDueno: '', mensualidad: 197, matricula: 59, cuotas: 6, dias: 28, meta: 100 };
 
-function doGet() {
+function doGet(e) {
+  var p = (e &amp;&amp; e.parameter) || {};
+  if (p.accion === 'vacantes') return salida(vacantesPublicas());
   return salida({ ok: true, app: 'Sistema Callao For Men', hora: new Date().toISOString() });
+}
+
+/* Para la página web: SOLO cuántos alumnos (no retirados) hay por turno y fecha de inicio.
+   No devuelve nombres, celulares, pagos ni nada personal. Se guarda 1 minuto en caché. */
+function vacantesPublicas() {
+  var cache = CacheService.getScriptCache();
+  var c = cache.get('vacantes');
+  if (c) return JSON.parse(c);
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = hoja(ss, 'Alumnos', TABLAS.alumnos.cols);
+  var v = sh.getDataRange().getValues();
+  var head = v.shift() || [];
+  var iT = head.indexOf('turno'), iF = head.indexOf('fechaInicio'), iE = head.indexOf('estado');
+  var cuenta = {};
+  v.forEach(function (r) {
+    if (r[0] === '' || r[0] == null) return;
+    if (String(r[iE]) === 'Retirado') return;
+    var t = String(r[iT]), f = r[iF];
+    f = (f instanceof Date) ? Utilities.formatDate(f, 'America/Lima', 'yyyy-MM-dd') : String(f).slice(0, 10);
+    if (!cuenta[t]) cuenta[t] = {};
+    cuenta[t][f] = (cuenta[t][f] || 0) + 1;
+  });
+  var o = { ok: true, vacantes: cuenta, hora: new Date().toISOString() };
+  cache.put('vacantes', JSON.stringify(o), 60);
+  return o;
 }
 
 function doPost(e) {
