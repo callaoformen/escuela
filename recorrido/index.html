@@ -457,6 +457,8 @@ main{padding:18px 0 110px;overflow-x:hidden}
 .cal-d.ini{outline:2px solid #2ec4b6;outline-offset:-2px;background:rgba(46,196,182,.22)!important;color:var(--text)}
 input.flash{box-shadow:0 0 0 3px rgba(46,196,182,.7)}
 </style>
+<script src="../js/pixel.js?v=20261210" defer></script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1305602467145144&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 <div id="app"></div>
@@ -681,7 +683,7 @@ const TURNOS = [
   { id:'MJ-M', dias:'Martes y Jueves',   franja:'Mañana', horario:'10:00 a. m. – 1:00 p. m.', wd:[2,4], color:'#4fa3f7', ic:'☀️' },
   { id:'MJ-T', dias:'Martes y Jueves',   franja:'Tarde',  horario:'3:00 – 6:00 p. m.',        wd:[2,4], color:'#9b7bf2', ic:'🌇' },
   { id:'SD-M', dias:'Sábados y Domingos',franja:'Mañana', horario:'10:00 a. m. – 1:00 p. m.', wd:[6,0], color:'#2ec4b6', ic:'☀️', inicio:'2026-11-21' },
-  { id:'DFD',  dias:'Domingo Full Day',  franja:'Día completo', horario:'Un solo día a la semana', wd:[0], color:'#e85d9a', ic:'⭐', inicio:'2026-11-22' }
+  { id:'DFD',  dias:'Domingo Full Day',  franja:'Día completo', horario:'10:00 a. m. – 4:00 p. m.', wd:[0], color:'#e85d9a', ic:'⭐', inicio:'2026-11-22' }
 ];
 const TMAP = Object.fromEntries(TURNOS.map(t=>[t.id,t]));
 const tNombre = id => { const t=TMAP[id]; if(!t) return id; return t.id==='DFD' ? 'Domingo Full Day' : `${t.dias} · ${t.franja}`; };

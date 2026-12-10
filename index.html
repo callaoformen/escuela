@@ -398,7 +398,83 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 .pz-box{max-width:1100px;margin:0 auto;padding:0 20px}
 .pz-end{text-align:center;padding:20px 16px 6px;margin-top:26px;border-top:1px solid #3a3020;color:#bdb29f;font-size:14px;line-height:1.4;font-family:"Barlow","Helvetica Neue",Arial,sans-serif}
 .pz-end b{color:#f3cf7a;display:block;font-family:"Oswald","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:17px;margin-bottom:2px}
+
+/* === 10 dic: datos fuertes, video destacado, alumnas, clase gratuita, temario resumido, animaciones === */
+.h-datos{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:520px}
+.h-datos li{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px 9px;border-radius:16px;background:rgba(22,19,14,.85);border:1px solid rgba(227,167,47,.45);text-align:center;min-width:0}
+.hd-ic{font-size:20px;line-height:1.1}
+.h-datos b{font-family:var(--display);font-size:clamp(15px,4.3vw,22px);line-height:1.1;text-transform:uppercase;color:var(--text);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
+.h-datos li:last-child b{font-size:clamp(13px,3.7vw,20px);letter-spacing:0}
+.h-datos small{font-size:11.5px;line-height:1.2;color:var(--muted);font-weight:600}
+.h-datos .hd-oro{background:linear-gradient(160deg,rgba(227,167,47,.32),rgba(22,19,14,.9));border-color:var(--gold)}
+.h-datos .hd-oro b{color:var(--gold-soft)}
+@media (min-width:860px){.h-datos{justify-self:start}.h-datos li{align-items:flex-start;text-align:left;padding:12px 14px}}
+.btn-gift svg{width:20px;height:20px}
+
+.feat{display:grid;gap:26px;align-items:center}
+.feat-list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.feat-list li{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600}
+.feat-list li span{font-size:20px}
+.feat-vid{justify-self:center;width:min(86vw,360px)}
+.feat-vid .vwrap,.gratis-vid .vwrap{border-radius:24px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 0 8px rgba(227,167,47,.10)}
+.feat-vid .vwrap video,.gratis-vid .vwrap video{aspect-ratio:9/16}
+@media (min-width:860px){.feat{grid-template-columns:1.1fr .9fr;gap:56px}}
+
+.alumnas-sec{background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(232,93,154,.10),transparent 70%)}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.gal figure{margin:0;position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}
+.gal-foto{grid-column:1/-1}
+.gal-foto img{width:100%;aspect-ratio:4/3.6;object-fit:cover;object-position:50% 60%}
+.gal-vid video{width:100%;aspect-ratio:9/16;object-fit:cover}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;background:linear-gradient(to top,rgba(11,10,8,.92),rgba(11,10,8,0));font-size:14px;font-weight:600;line-height:1.3}
+.gal-tag{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--ink);background:var(--gold);padding:2px 10px;border-radius:999px;margin-right:6px}
+.gal-tag .rec{width:7px;height:7px;border-radius:50%;background:#d62e2e}
+.gal-cta{margin-top:22px}
+@media (min-width:760px){.gal{grid-template-columns:1.3fr 1fr 1fr}.gal-foto{grid-column:auto}.gal-foto img{height:100%;aspect-ratio:auto}}
+
+.gratis-sec{background:linear-gradient(180deg,var(--ink),#141008 40%,#141008 60%,var(--ink))}
+.gratis{display:grid;gap:28px;align-items:center}
+.gratis-vid{justify-self:center;width:min(80vw,340px);order:2}
+.gratis-tx{order:1}
+.gratis-badge{display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#06230f;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;margin-bottom:14px}
+.gratis-badge svg{width:18px;height:18px}
+.g-pasos{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px;counter-reset:gp}
+.g-pasos li{counter-increment:gp;display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.g-pasos li::before{content:counter(gp);grid-row:span 2;font-family:var(--display);font-size:22px;color:var(--ink);background:var(--wa);border-radius:12px;width:40px;height:40px;display:grid;place-items:center}
+.g-pasos b{font-size:17px}
+.g-pasos span{color:var(--muted);font-size:15px}
+.gratis-btn{margin-top:22px;width:100%;max-width:420px}
+.g-nota{margin:10px 0 0;color:var(--muted);font-size:14px}
+@media (min-width:860px){.gratis{grid-template-columns:.9fr 1.1fr;gap:56px}.gratis-vid{order:1}.gratis-tx{order:2}}
+
+.malla:not(.det) .m-clase p,.malla:not(.det) .m-eval{display:none}
+.malla:not(.det) .m-clase{padding:10px 14px;align-items:center}
+.malla:not(.det) .m-clase h4{margin:0;font-size:16px}
+.malla:not(.det) .m-clases{gap:8px}
+.m-det{display:block;margin:0 18px 18px;width:calc(100% - 36px);min-height:48px;border-radius:999px;border:2px dashed var(--mc,var(--gold));background:transparent;color:var(--text);font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:15px;cursor:pointer}
+.m-det:hover{background:rgba(227,167,47,.08)}
+.price-row small .dic{display:inline-block;margin-left:6px;background:#d62e2e;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:.06em;vertical-align:middle}
+
+@media (prefers-reduced-motion:no-preference){
+  .h-datos li{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.25s + var(--d) * .12s)}
+  .h-datos .hd-oro{position:relative;overflow:hidden}
+  .h-datos .hd-oro::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,236,180,.35) 50%,transparent 70%);transform:translateX(-120%);animation:brillo 3.6s ease-in-out 1.2s infinite}
+  @keyframes brillo{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+  .rv-on [data-rv]{opacity:0;transform:translateY(26px) scale(.98);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0) * .12s)}
+  .rv-on [data-rv].in{opacity:1;transform:none}
+  .gal-foto img{transition:transform 6s ease-out}
+  .gal-foto.in img{transform:scale(1.06)}
+  .gal-tag .rec{animation:rec 1.2s ease-in-out infinite}
+  @keyframes rec{50%{opacity:.25}}
+  .g-pasos li.in::before{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.2s + var(--d,0) * .12s)}
+  @keyframes pop{from{transform:scale(.4)}to{transform:none}}
+  .gratis-btn{animation:pulse 2.4s ease-out infinite}
+  .rv-io .reveal{opacity:0;transform:translateY(24px) scale(.985);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .rv-io .reveal.in{opacity:1;transform:none}
+}
 </style>
+<script src="js/pixel.js?v=20261210" defer></script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1305602467145144&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 <div class="pz-top" role="note">📍 <b>Escuela de barbería en Piura</b><span>Castilla · Piura · Perú</span></div>
@@ -409,6 +485,11 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
       <img class="logo escudo" src="img/escudo.png" alt="Callao For Men Piura, Barbería y Escuela" width="200" height="176">
       <p class="kicker">Escuela de barbería en Piura · Castilla</p>
       <h1>Conviértete en barbero <span class="o-lady">o lady barber</span> profesional <span class="shine">en 6 meses</span></h1>
+      <ul class="h-datos" aria-label="Datos clave del curso">
+        <li style="--d:0"><span class="hd-ic" aria-hidden="true">🗓️</span><b data-prox>Sáb 19 dic</b><small>Próximo inicio</small></li>
+        <li style="--d:1" class="hd-oro"><span class="hd-ic" aria-hidden="true">💵</span><b>S/ 59</b><small>Matrícula · solo diciembre</small></li>
+        <li style="--d:2"><span class="hd-ic" aria-hidden="true">🎓</span><b>Certificado</b><small>Municipalidad de Castilla</small></li>
+      </ul>
     </div>
     <figure class="demo">
       <div class="phone">
@@ -430,7 +511,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg>
         Separar mi vacante
       </a>
-        <a class="btn btn-ghost" href="#temario">Ver qué aprenderás</a>
+        <a class="btn btn-ghost btn-gift" href="#clase-gratis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg>Separa tu clase gratuita</a>
       </div>
     </div>
   </div>
@@ -444,6 +525,52 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 </div>
 
 <main>
+<section id="videos" class="videos-sec" aria-labelledby="videos-t">
+  <div class="wrap feat">
+    <div class="feat-tx">
+      <p class="kicker">Míralo tú mismo</p>
+      <h2 id="videos-t">¿Dónde estudiar <span class="g">barbería en Piura?</span></h2>
+      <p class="lead">Dale play: Carla te cuenta lo que recibes al inscribirte en Callao For Men y cómo separar tu vacante.</p>
+      <ul class="feat-list">
+        <li data-rv style="--d:0"><span aria-hidden="true">✂️</span>Clases 100% prácticas, desde la primera semana</li>
+        <li data-rv style="--d:1"><span aria-hidden="true">👩‍🎓</span>Para hombres y mujeres, desde cero</li>
+        <li data-rv style="--d:2"><span aria-hidden="true">🎓</span>Certificado con la Municipalidad de Castilla</li>
+      </ul>
+    </div>
+    <div class="feat-vid" data-rv>
+      <div class="vwrap">
+        <video src="vid/Video_Carla_2.mp4" poster="vid/Video_Carla_2.jpg" controls playsinline preload="none"></video>
+        <button class="play" type="button" aria-label="Ver el video de Carla"><span class="pbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg></span><span class="plabel">Dale play</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alumnas" class="alumnas-sec" aria-labelledby="alumnas-t">
+  <div class="wrap">
+    <p class="kicker">Alumnas y alumnos reales</p>
+    <h2 id="alumnas-t">Aquí aprenden <span class="g">ellos y ellas</span></h2>
+    <p class="lead">No son fotos de internet: son nuestras alumnas en clase, cortando a clientes reales en Castilla. Si eres mujer, aquí también te formas como <b>lady barber</b>.</p>
+    <div class="gal">
+      <figure class="gal-foto" data-rv style="--d:0">
+        <img src="img/alumnas_escuela.jpg" alt="Alumnas de la escuela Callao For Men con el polo de la escuela, junto a un cliente con degradado recién hecho" width="900" height="1200" loading="lazy">
+        <figcaption><span class="gal-tag">En clase</span>Nuestras alumnas con su polo de la escuela y el corte terminado.</figcaption>
+      </figure>
+      <figure class="gal-vid" data-rv style="--d:1">
+        <video src="vid/alumna_corte_1.mp4" poster="vid/alumna_corte_1.jpg" muted loop playsinline preload="none" data-auto aria-label="Alumna haciendo un degradado con máquina"></video>
+        <figcaption><span class="gal-tag"><i class="rec" aria-hidden="true"></i>Práctica real</span>Degradado con máquina</figcaption>
+      </figure>
+      <figure class="gal-vid" data-rv style="--d:2">
+        <video src="vid/alumna_corte_2.mp4" poster="vid/alumna_corte_2.jpg" muted loop playsinline preload="none" data-auto aria-label="Alumna cortando el cabello a un niño en clase"></video>
+        <figcaption><span class="gal-tag"><i class="rec" aria-hidden="true"></i>Práctica real</span>Corte a cliente real</figcaption>
+      </figure>
+    </div>
+    <div class="ctas gal-cta">
+      <a class="btn btn-wa" href="https://wa.me/51936967506?text=%5BLADY%20BARBER%5D%20Hola%2C%20vi%20la%20p%C3%A1gina%20web%20y%20quiero%20aprender%20barber%C3%ADa%20como%20las%20alumnas%20de%20la%20escuela." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg>Quiero aprender como ellas</a>
+    </div>
+  </div>
+</section>
+
 <section aria-labelledby="por-que">
   <div class="wrap">
     <p class="kicker">Por qué elegirnos</p>
@@ -483,24 +610,27 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   </div>
 </section>
 
-<section id="videos" class="videos-sec" aria-labelledby="videos-t">
-  <div class="wrap">
-    <p class="kicker">Míralo tú mismo</p>
-    <h2 id="videos-t">Así se vive <span class="g">la escuela</span></h2>
-    <p class="swipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Desliza para ver los 3 videos</p>
-    <div class="reel">
-      <article class="vcard">
-        <video src="vid/Video_creativo_maza_1.mp4" poster="vid/Video_creativo_maza_1.jpg" controls playsinline preload="none"></video>
-        <div><h3>Conoce la escuela</h3><p>Un recorrido por el local, las clases y los alumnos.</p></div>
-      </article>
-      <article class="vcard">
-        <video src="vid/Video_Carla_2.mp4" poster="vid/Video_Carla_2.jpg" controls playsinline preload="none"></video>
-        <div><h3>¿Dónde estudiar barbería?</h3><p>Lo que recibes al inscribirte y cómo contactarnos.</p></div>
-      </article>
-      <article class="vcard">
-        <video src="vid/Testimonio_alumno.mp4" poster="vid/Testimonio_alumno.jpg" controls playsinline preload="none"></video>
-        <div><h3>Empezó desde cero</h3><p>Hoy trabaja con nosotros. Escucha su experiencia en el curso.</p></div>
-      </article>
+
+<section id="clase-gratis" class="gratis-sec" aria-labelledby="gratis-t">
+  <div class="wrap gratis">
+    <div class="gratis-vid" data-rv>
+      <div class="vwrap">
+        <video src="vid/clase_gratuita.mp4" poster="vid/clase_gratuita.jpg" controls playsinline preload="none"></video>
+        <button class="play" type="button" aria-label="Ver el video de la clase gratuita"><span class="pbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg></span><span class="plabel">Mira una clase gratuita</span></button>
+      </div>
+    </div>
+    <div class="gratis-tx">
+      <span class="gratis-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg>Gratis · sin compromiso</span>
+      <p class="kicker">Antes de inscribirte</p>
+      <h2 id="gratis-t">Separa tu <span class="g">clase gratuita</span></h2>
+      <p class="lead">Vive una clase real en nuestra escuela sin pagar nada. Conoces al educador, el local y la forma de enseñar, y recién decides si te inscribes.</p>
+      <ol class="g-pasos">
+        <li data-rv style="--d:0"><b>Escríbenos por WhatsApp</b><span>Separa tu cupo en la próxima clase gratuita.</span></li>
+        <li data-rv style="--d:1"><b>Te confirmamos fecha y hora</b><span>Te avisamos qué día es y qué traer.</span></li>
+        <li data-rv style="--d:2"><b>Vienes, miras y decides</b><span>Si te gusta, separas tu vacante con S/ 59.</span></li>
+      </ol>
+      <a class="btn btn-wa gratis-btn" href="https://wa.me/51936967506?text=%5BCLASE%20GRATUITA%5D%20Hola%2C%20vi%20la%20p%C3%A1gina%20web%20y%20quiero%20separar%20mi%20clase%20gratuita%20en%20la%20escuela%20de%20barber%C3%ADa." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg>Separar mi clase gratuita</a>
+      <p class="g-nota">Cupos limitados por clase.</p>
     </div>
   </div>
 </section>
@@ -511,12 +641,12 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     <h2 id="temario-t">De cero a profesional <span class="g">en 6 módulos</span></h2>
     <p class="lead">No necesitas experiencia. Cada mes es un módulo de 8 clases prácticas de 3 horas: aprendes una etapa, la practicas hasta dominarla y pasas al siguiente nivel.</p>
     <div class="m-stats" aria-label="Resumen de la malla">
-      <div><b>6</b><span>módulos</span></div>
-      <div><b>48</b><span>clases prácticas</span></div>
-      <div><b>144</b><span>horas</span></div>
-      <div><b>1</b><span>certificado</span></div>
+      <div><b data-count="6">6</b><span>módulos</span></div>
+      <div><b data-count="48">48</b><span>clases prácticas</span></div>
+      <div><b data-count="144">144</b><span>horas</span></div>
+      <div><b data-count="1">1</b><span>certificado</span></div>
     </div>
-    <div id="malla" class="malla">
+    <div id="malla" class="malla" data-resumen>
       <noscript><p class="note">Activa JavaScript para ver la malla curricular clase por clase.</p></noscript>
     </div>
     <a class="plat-cta reveal" href="recorrido/">
@@ -526,7 +656,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     </a>
     <div class="promo-wrap">
       <a class="promo-btn" href="https://wa.me/51936967506?text=%5BMATR%C3%8DCULA%20PROMO%20S%2F%2059%5D%20Hola%2C%20vi%20la%20p%C3%A1gina%20web%20y%20quiero%20separar%20mi%20vacante%20con%20la%20matr%C3%ADcula%20a%20S%2F%2059." target="_blank" rel="noopener">
-        <span class="promo-tag">Solo por hoy</span>
+        <span class="promo-tag">Solo en diciembre</span>
         <span class="promo-main">Matrícula · antes <s>S/ 100</s></span>
         <span class="promo-price">S/ 59</span>
         <span class="promo-cta">Separar mi vacante
@@ -553,8 +683,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
       <article class="tcard reveal" id="t-dfd" data-inicio="2026-12-20">
         <div class="tc-top"><span class="tc-grupo">Fin de semana</span><span class="tc-falta" data-falta></span></div>
         <div class="tc-fecha"><span class="tc-cal" aria-hidden="true"><small>DIC</small><b>20</b></span>
-          <span><span class="tc-ini" data-ini>Inicia el domingo 20 de diciembre</span><h3>⭐ Domingo Full Day</h3><span class="tc-hora">Un solo día a la semana</span></span></div>
-        <a class="btn btn-wa tc-btn" href="https://wa.me/51936967506?text=%5BTURNO%20DOMINGO%20FULL%20DAY%20-%20INICIA%2020%20DIC%5D%20Hola%2C%20vi%20la%20p%C3%A1gina%20web%20y%20deseo%20separar%20mi%20vacante%20en%20el%20turno%20Domingo%20Full%20Day%20que%20inicia%20el%20domingo%2020%20de%20diciembre." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:20px;height:20px;flex:0 0 auto"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>Separar este turno</a>
+          <span><span class="tc-ini" data-ini>Inicia el domingo 20 de diciembre</span><h3>⭐ Domingo Full Day</h3><span class="tc-hora">Solo domingos · 10:00 a. m. – 4:00 p. m.</span></span></div>
+        <a class="btn btn-wa tc-btn" href="https://wa.me/51936967506?text=%5BTURNO%20DOMINGO%20FULL%20DAY%20-%20INICIA%2020%20DIC%5D%20Hola%2C%20vi%20la%20p%C3%A1gina%20web%20y%20deseo%20separar%20mi%20vacante%20en%20el%20turno%20Domingo%20Full%20Day%20%28domingos%20de%2010%20a.%20m.%20a%204%20p.%20m.%29%20que%20inicia%20el%20domingo%2020%20de%20diciembre." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:20px;height:20px;flex:0 0 auto"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>Separar este turno</a>
       </article>
       <article class="tcard reveal" id="t-lm-m" data-inicio="2026-12-28">
         <div class="tc-top"><span class="tc-grupo">Interdiario · Verano</span><span class="tc-falta" data-falta></span></div>
@@ -585,8 +715,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     <div class="price-box reveal">
       <div>
         <div class="price-row">
-          <div><small>Matrícula</small><b><span>S/</span> 59</b><em>Un solo pago</em></div>
-          <div><small>Mensualidad</small><b><span>S/</span> 197</b><em>Fija durante los 6 meses</em></div>
+          <div><small>Matrícula <span class="dic">Precio de diciembre</span></small><b><span>S/</span> <span data-count="59">59</span></b><em>Un solo pago · antes <s>S/ 100</s></em></div>
+          <div><small>Mensualidad</small><b><span>S/</span> <span data-count="197">197</span></b><em>Fija durante los 6 meses</em></div>
         </div>
         <div style="margin-top:22px">
           <div class="months" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -749,8 +879,8 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 </footer>
 
 
-<aside class="flotantes" id="flotantes" aria-label="Turnos que inician pronto">
-  <button class="fl-head" id="flHead" type="button" aria-expanded="true" aria-controls="flLista"><span class="fl-dot" aria-hidden="true"></span><b>Nuevos turnos</b><span class="fl-tog" aria-hidden="true">–</span></button>
+<aside class="flotantes cerrado" id="flotantes" aria-label="Turnos que inician pronto">
+  <button class="fl-head" id="flHead" type="button" aria-expanded="false" aria-controls="flLista"><span class="fl-dot" aria-hidden="true"></span><b>Nuevos turnos</b><span class="fl-tog" aria-hidden="true">–</span></button>
   <div class="fl-lista" id="flLista">
     <a class="fl-chip" href="#t-sd" data-ir="t-sd" data-inicio="2026-12-19"><span class="fl-ic">☀️</span><span><b>Sáb y Dom</b><small>Inicia sáb 19 dic</small></span></a>
     <a class="fl-chip" href="#t-dfd" data-ir="t-dfd" data-inicio="2026-12-20"><span class="fl-ic">⭐</span><span><b>Domingos</b><small>Inicia dom 20 dic</small></span></a>
@@ -784,9 +914,9 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   if(!fl.querySelector('.fl-chip')){ fl.remove(); return; }
   var head=document.getElementById('flHead');
   function setCerrado(c){ fl.classList.toggle('cerrado',c); head.setAttribute('aria-expanded',String(!c)); head.querySelector('.fl-tog').textContent=c?'+':'–'; }
-  try{ if(sessionStorage.getItem('cfm_fl_cerrado')==='1') setCerrado(true); }catch(e){}
+  setCerrado(true);
+  try{ if(sessionStorage.getItem('cfm_fl_cerrado')==='0') setCerrado(false); }catch(e){}
   var tocado=false;
-  setTimeout(function(){ if(!tocado && !fl.classList.contains('cerrado')) setCerrado(true); }, 9000);
   head.addEventListener('click',function(){ tocado=true; var c=!fl.classList.contains('cerrado'); setCerrado(c); try{ sessionStorage.setItem('cfm_fl_cerrado',c?'1':'0'); }catch(e){} });
   fl.addEventListener('click',function(e){
     var a=e.target.closest('.fl-chip'); if(!a) return; e.preventDefault(); tocado=true;
@@ -794,10 +924,39 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     card.scrollIntoView({behavior:'smooth',block:'center'});
     card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); setTimeout(function(){ card.classList.remove('flash'); },1800);
   });
-  var sec=document.getElementById('turnos');
-  if(sec && 'IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ es.forEach(function(x){ fl.classList.toggle('oculto', x.isIntersecting); }); },{threshold:.15}).observe(sec);
+  var sec=document.getElementById('turnos'), hero=document.querySelector('header.hero');
+  if('IntersectionObserver' in window){
+    var vis={};
+    var io=new IntersectionObserver(function(es){ es.forEach(function(x){ vis[x.target===hero?'h':'t']=x.isIntersecting; }); fl.classList.toggle('oculto', !!(vis.h||vis.t)); },{threshold:.15});
+    if(hero){ fl.classList.add('oculto'); io.observe(hero); } if(sec) io.observe(sec);
   }
+})();
+</script>
+<script>
+/* 10 dic: próximo inicio en la portada, aparición al deslizar, contadores y videos de alumnas */
+(function(){
+  var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'], DIA=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  function iso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  var hoy=iso(new Date()), prox=null;
+  document.querySelectorAll('.tcard[data-inicio]').forEach(function(c){ var f=c.dataset.inicio; if(f>=hoy && (!prox||f<prox)) prox=f; });
+  var el=document.querySelector('[data-prox]');
+  if(el){ if(prox){ var q=prox.split('-'), d=new Date(+q[0],q[1]-1,+q[2]); el.textContent=(prox===hoy?'¡Hoy!':DIA[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]); } else { el.textContent='Nuevos grupos'; } }
+
+  var calma=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!('IntersectionObserver' in window)) return;
+  var html=document.documentElement;
+  if(!calma){ html.classList.add('rv-on'); if(!(window.CSS && CSS.supports && CSS.supports('animation-timeline','view()'))) html.classList.add('rv-io'); }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }); },{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('[data-rv]'+(html.classList.contains('rv-io')?',.reveal':'')).forEach(function(e){ io.observe(e); });
+
+  // Contadores que suben al aparecer
+  var cio=new IntersectionObserver(function(es){ es.forEach(function(x){ if(!x.isIntersecting) return; cio.unobserve(x.target); var e=x.target, fin=+e.dataset.count; if(calma||fin<3) return;
+    var t0=null, dur=1100+Math.min(fin,200)*3; function paso(t){ if(!t0) t0=t; var p=Math.min(1,(t-t0)/dur), v=Math.round(fin*(1-Math.pow(1-p,3))); e.textContent=v; if(p<1) requestAnimationFrame(paso); } e.textContent='0'; requestAnimationFrame(paso); }); },{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(e){ cio.observe(e); });
+
+  // Videos de alumnas: se reproducen solos (sin sonido) solo cuando están en pantalla
+  var vio=new IntersectionObserver(function(es){ es.forEach(function(x){ var v=x.target; if(x.isIntersecting && !calma){ if(v.preload==='none') v.preload='auto'; var p=v.play(); if(p&&p.catch) p.catch(function(){}); } else { v.pause(); } }); },{threshold:.35});
+  document.querySelectorAll('video[data-auto]').forEach(function(v){ vio.observe(v); });
 })();
 </script>
 <script src="malla/malla.js?v=20261106g"></script>
@@ -838,6 +997,7 @@ document.querySelectorAll('.vwrap .play').forEach(function(b){
         '<div class="m-meta"><span><b>8</b> clases</span><span><b>24</b> horas</span><span>Meta: <b>'+esc(m.meta)+'</b></span></div>'+
         '<div class="m-prog" aria-hidden="true">'+M.map(function(x,i){return '<i class="'+(i<=cur?'on':'')+'"></i>';}).join('')+'</div></div>'+
         '<ol class="m-clases">'+m.clases.map(function(c,k){ return '<li class="m-clase'+(k===last?' ev':'')+'" style="--i:'+k+'"><span class="m-num" aria-hidden="true">'+pad(k+1)+'</span><div><h4>'+(k===last?'':'Clase '+(k+1)+' · ')+esc(c.t)+'</h4><p>'+esc(c.a)+'</p></div></li>'; }).join('')+'</ol>'+
+        '<button type="button" class="m-det" data-det aria-expanded="'+root.classList.contains('det')+'">'+(root.classList.contains('det')?'Ocultar detalle de las clases':'Ver qué se hace en cada clase')+'</button>'+
         '<p class="m-eval"><b>Cómo se evalúa:</b> '+esc(m.evaluacion)+'</p>'+
         '<div class="m-nav"><button type="button" data-go="-1"'+(cur===0?' disabled':'')+'>← Mes '+(cur)+'</button><button type="button" data-go="1"'+(cur===M.length-1?' disabled':'')+'>Mes '+(cur+2)+' →</button></div>'+
       '</div>';
@@ -846,6 +1006,7 @@ document.querySelectorAll('.vwrap .play').forEach(function(b){
     var t=root.querySelector('#mt'+cur), bar=root.querySelector('.m-tabs'); if(t&&bar){ bar.scrollLeft=Math.max(0,t.offsetLeft-bar.offsetLeft-(bar.clientWidth-t.offsetWidth)/2); if(focus) t.focus({preventScroll:true}); }
   }
   root.addEventListener('click',function(e){
+    if(e.target.closest('[data-det]')){ root.classList.toggle('det'); render(false); return; }
     var b=e.target.closest('.m-tab'); if(b){ cur=+b.dataset.i; render(true); return; }
     var g=e.target.closest('[data-go]'); if(g&&!g.disabled){ cur=Math.max(0,Math.min(M.length-1,cur+(+g.dataset.go))); render(false); root.scrollIntoView({behavior:'smooth',block:'start'}); }
   });
