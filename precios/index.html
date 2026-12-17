@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Precios · Escuela de Barbería en Piura · Callao For Men</title>
-<meta name="description" content="Cuánto cuesta estudiar barbería en Callao For Men (Piura): matrícula S/ 59, S/ 197 por cada módulo, un módulo por mes durante 6 meses. Qué incluye, cómo se compara y en cuánto recuperas tu inversión.">
+<meta name="description" content="Cuánto cuesta estudiar barbería en Callao For Men (Piura): matrícula S/ 59, S/ 197 por cada módulo, un módulo por mes durante 6 meses. Qué incluye y cómo se compara.">
 <meta property="og:title" content="💈 Precios · Escuela de Barbería en Piura · Callao For Men">
 <meta property="og:description" content="Escuela de barbería en Piura (Castilla). Matrícula S/ 59 (antes S/ 100) · Mensualidad S/ 197 · 48 clases prácticas · Certificado respaldado por la Municipalidad de Castilla.">
 <meta property="og:image" content="https://callaoformen.github.io/escuela/img/og.jpg">
@@ -88,24 +88,6 @@ h2 .g{color:var(--gold)}
 .fila .c.si b{color:var(--ok)}
 .nota{font-size:12px;color:var(--muted);margin-top:8px}
 
-/* Calculadora */
-.calc{margin-top:18px;background:linear-gradient(160deg,rgba(227,167,47,.14),var(--panel) 60%);border:1px solid var(--gold);border-radius:22px;padding:18px}
-.slider{margin-top:14px}
-.slider label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
-.slider label b{font-family:var(--display);font-size:26px;color:var(--gold-soft)}
-input[type=range]{width:100%;margin-top:8px;accent-color:var(--gold);height:30px}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.res div{background:rgba(0,0,0,.3);border-radius:16px;padding:12px;text-align:center}
-.res b{display:block;font-family:var(--display);font-size:30px;line-height:1.1}
-.res span{font-size:13px;color:var(--muted)}
-.res .big{grid-column:1/-1;background:var(--gold);color:#1a1205}
-.res .big b{font-size:34px}
-.res .big span{color:#3a2a06;font-weight:600}
-.barra{margin-top:14px}
-.barra .t{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-.barra .track{height:14px;border-radius:99px;background:#2a2418;overflow:hidden;margin-top:6px}
-.barra .track i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#9be7b9);border-radius:99px;transition:width .3s}
-
 /* Incluye */
 .incl{display:grid;gap:10px;margin-top:16px}
 @media(min-width:720px){.incl{grid-template-columns:1fr 1fr}}
@@ -188,7 +170,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
   <img src="../img/escudo.png" alt="Escuela de Barbería Callao For Men" width="110" height="97">
   <p class="kicker">Escuela de barbería en Piura · Castilla</p>
   <h1>¿Por qué <span>Callao For Men</span> y no otra academia?</h1>
-  <p>Compara lo que recibes, mira cuánto inviertes y en cuánto lo recuperas.</p>
+  <p>Compara lo que recibes y mira cuánto inviertes.</p>
   <div class="urg" id="urg"><i aria-hidden="true"></i><span>Matrícula a S/ 59 solo por estas fechas</span></div>
 </header>
 
@@ -265,29 +247,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
     </div>
   </section>
 
-  <!-- 3. CALCULADORA -->
-  <section aria-labelledby="s3" data-cta="2">
-    <p class="kicker">Haz tus números</p>
-    <h2 id="s3">¿En cuánto <span class="g">recuperas</span> tu inversión?</h2>
-    <p class="lead">Mueve las barras con lo que cobrarías cuando ya cortes. Es solo un ejemplo: lo que ganes depende de ti.</p>
-    <div class="calc">
-      <div class="slider"><label for="pc">Cobro por corte <b class="num" id="pcV">S/ 15</b></label>
-        <input type="range" id="pc" min="8" max="40" step="1" value="15"></div>
-      <div class="slider"><label for="cd">Cortes al día <b class="num" id="cdV">6</b></label>
-        <input type="range" id="cd" min="1" max="20" step="1" value="6"></div>
-      <div class="slider"><label for="dt">Días que trabajas a la semana <b class="num" id="dtV">5</b></label>
-        <input type="range" id="dt" min="1" max="7" step="1" value="5"></div>
-      <div class="res">
-        <div><b class="num" id="rSem">S/ 450</b><span>a la semana</span></div>
-        <div><b class="num" id="rMes">S/ 1,950</b><span>al mes</span></div>
-        <div class="big"><b class="num" id="rDias">14 días</b><span id="rTxt">de trabajo para pagar tu mensualidad de S/ 197</span></div>
-      </div>
-      <div class="barra"><div class="t"><span>Tu mensualidad: S/ 197</span><span id="rVeces"></span></div><div class="track"><i id="rBar" style="width:60%"></i></div></div>
-    </div>
-  </section>
-
-  <!-- 4. INCLUYE -->
-  <section aria-labelledby="s4" data-cta="3">
+  <!-- 3. INCLUYE -->
+  <section aria-labelledby="s4" data-cta="2">
     <p class="kicker">Todo esto incluye</p>
     <h2 id="s4">Lo que te llevas en <span class="g">6 meses</span></h2>
     <div class="incl">
@@ -301,8 +262,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
   </section>
 
 <div class="pz-mid" role="note"><span class="pz-pin" aria-hidden="true">💈</span><span class="pz-tx"><b>Clases presenciales en Piura</b><span>Aprendes en nuestra barbería y escuela de Castilla, Piura, con clientes y modelos reales.</span></span><a href="../ubicacion/">📍 Ver mapa</a></div>
-  <!-- 5. PREGUNTAS -->
-  <section aria-labelledby="s5" data-cta="4">
+  <!-- 4. PREGUNTAS -->
+  <section aria-labelledby="s5" data-cta="3">
     <p class="kicker">Dudas de precio</p>
     <h2 id="s5">Preguntas <span class="g">frecuentes</span></h2>
     <details class="q"><summary>¿Tengo que pagar todo el curso junto?</summary><p>No. Pagas S/ 59 de matrícula para separar tu vacante y luego S/ 197 por cada módulo, un módulo por mes, durante 6 meses.</p></details>
@@ -313,8 +274,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
     <details class="q"><summary>Nunca he cortado, ¿puedo inscribirme?</summary><p>Sí. El curso empieza desde cero, para hombres y mujeres, y practicas desde la primera semana.</p></details>
   </section>
 
-  <!-- 6. CIERRE -->
-  <section class="cierre" aria-labelledby="s6" data-cta="5">
+  <!-- 5. CIERRE -->
+  <section class="cierre" aria-labelledby="s6" data-cta="4">
     <p class="kicker" style="justify-content:center">Separa tu vacante hoy</p>
     <h2 id="s6">Empieza con <span class="g">S/ 59</span></h2>
     <p class="lead" style="max-width:36ch;margin:8px auto 0">Elige tu grupo. Los cupos se separan por orden de llegada.</p>
@@ -334,7 +295,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
 </div>
 
 <script>
-var WA = '51936967506', MENS = 197;
+var WA = '51936967506';
 function wa(tag, msg){ return 'https://wa.me/'+WA+'?text='+encodeURIComponent('['+tag+'] '+msg); }
 var linkInscribir = wa('PRECIOS - SEPARAR MI CUPO S/ 59', 'Hola, vi la página de precios y quiero separar mi cupo hoy con la matrícula de S/ 59. ¿Qué turnos tienen disponibles?');
 document.getElementById('ctaFinal').href = linkInscribir;
@@ -364,7 +325,6 @@ if(vigentes.length){ var n0 = Math.round((pISO(vigentes[0].f)-hoy)/864e5); docum
 var CTA = [
   ['Solo en diciembre', 'Separa tu cupo con S/ 59', 'Hola, vi la página de precios y quiero separar mi cupo con la matrícula de diciembre de S/ 59. ¿Qué turnos tienen disponibles?'],
   ['Matrícula S/ 59 · antes S/ 100', 'Reservar mi cupo ahora', 'Hola, vi los precios y quiero reservar mi cupo ahora con la matrícula de S/ 59. ¿Qué turnos tienen disponibles?'],
-  ['Empieza a ganar cortando', 'Reservar mi cupo ahora', 'Hola, quiero empezar a ganar como barbero. Quiero reservar mi cupo con la matrícula de S/ 59.'],
   ['Desde tu primer mes', 'Obtén tu polo y tu cupo', 'Hola, quiero separar mi cupo con la matrícula de S/ 59 y obtener mi polo de Callao For Men.'],
   ['¿Te quedó una duda? Escríbenos', 'Separar mi cupo', 'Hola, tengo una duda sobre el curso de barbería y quiero separar mi cupo con la matrícula de S/ 59.'],
   ['Los cupos vuelan', 'Separar mi cupo ahora', 'Hola, quiero separar mi cupo ahora con la matrícula de S/ 59. ¿Qué turnos tienen disponibles?']
@@ -385,25 +345,6 @@ if('IntersectionObserver' in window){
 }
 setInterval(function(){ btnF.classList.remove('late'); void btnF.offsetWidth; btnF.classList.add('late'); }, 7000);
 
-/* Calculadora */
-function soles(n){ return 'S/ '+Math.round(n).toLocaleString('es-PE'); }
-function calc(){
-  var pc=+document.getElementById('pc').value, cd=+document.getElementById('cd').value, dt=+document.getElementById('dt').value;
-  document.getElementById('pcV').textContent = 'S/ '+pc;
-  document.getElementById('cdV').textContent = cd;
-  document.getElementById('dtV').textContent = dt;
-  var dia = pc*cd, sem = dia*dt, mes = sem*52/12;
-  var diasRec = Math.ceil(MENS/dia);
-  document.getElementById('rSem').textContent = soles(sem);
-  document.getElementById('rMes').textContent = soles(mes);
-  document.getElementById('rDias').textContent = diasRec+' día'+(diasRec===1?'':'s');
-  document.getElementById('rTxt').textContent = 'de trabajo para pagar tu mensualidad de S/ 197';
-  var veces = mes/MENS;
-  document.getElementById('rVeces').textContent = 'En un mes ganas '+(veces>=1? Math.floor(veces*10)/10+'' : '0.'+Math.round(veces*10)).replace('.',',')+' veces tu mensualidad';
-  document.getElementById('rBar').style.width = Math.min(100, veces*10)+'%';
-}
-['pc','cd','dt'].forEach(function(id){ document.getElementById(id).addEventListener('input', calc); });
-calc();
 </script>
 </body>
 </html>
