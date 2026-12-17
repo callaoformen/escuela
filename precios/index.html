@@ -88,6 +88,25 @@ h2 .g{color:var(--gold)}
 .fila .c.si b{color:var(--ok)}
 .nota{font-size:12px;color:var(--muted);margin-top:8px}
 
+/* Testimonio */
+.testi{display:grid;gap:16px;margin-top:18px}
+.testi video{display:block;width:100%;object-fit:cover;background:#000}
+.vwrap{position:relative;justify-self:center;width:min(70vw,320px);border-radius:24px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 18px 46px rgba(0,0,0,.55),0 0 0 7px rgba(227,167,47,.1);background:#000}
+.vwrap video{aspect-ratio:9/16}
+.play{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 0 26px;border:0;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(11,10,8,.1),rgba(11,10,8,.6));font:inherit}
+.play.hide{display:none}
+.pbtn{width:70px;height:70px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;animation:gpulse 2s ease-out infinite}
+.pbtn svg{width:34px;height:34px;margin-left:4px}
+@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(227,167,47,.6)}80%,100%{box-shadow:0 0 0 22px rgba(227,167,47,0)}}
+.plabel{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:16px;background:rgba(11,10,8,.78);padding:6px 16px;border-radius:999px;border:1px solid var(--gold)}
+.clips{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
+.clips figure{margin:0;position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.clips video{aspect-ratio:3/4}
+.clips figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 10px;background:linear-gradient(to top,rgba(11,10,8,.94),rgba(11,10,8,0));font-size:14px;font-weight:600;line-height:1.3}
+.clips figcaption b{display:table;margin-bottom:4px;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:600;color:var(--ink);background:var(--gold);padding:2px 9px;border-radius:999px}
+@media(min-width:760px){.testi{grid-template-columns:320px 1fr;gap:28px}.clips video{aspect-ratio:9/16}}
+@media(prefers-reduced-motion:reduce){.pbtn{animation:none}}
+
 /* Incluye */
 .incl{display:grid;gap:10px;margin-top:16px}
 @media(min-width:720px){.incl{grid-template-columns:1fr 1fr}}
@@ -247,8 +266,27 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
     </div>
   </section>
 
-  <!-- 3. INCLUYE -->
-  <section aria-labelledby="s4" data-cta="2">
+  <!-- 3. TESTIMONIO -->
+  <section aria-labelledby="s3" data-cta="2">
+    <p class="kicker">Alumnos reales</p>
+    <h2 id="s3">No lo decimos nosotros, <span class="g" style="white-space:nowrap">lo dicen ellos</span></h2>
+    <p class="lead">Dale play: dos de nuestros alumnos te cuentan su experiencia en la escuela.</p>
+    <div class="testi">
+      <div class="vwrap">
+        <video src="../vid/Testimonio_alumno.mp4" data-poster="../vid/Testimonio_alumno.webp" controls playsinline preload="none"></video>
+        <button class="play" type="button" aria-label="Ver el testimonio de nuestros alumnos"><span class="pbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg></span><span class="plabel">Escúchalos · 25 seg</span></button>
+      </div>
+      <div class="clips">
+        <figure><video src="../vid/alumna_corte_1.mp4" data-poster="../vid/alumna_corte_1.webp" muted loop playsinline preload="none" data-auto aria-label="Alumna haciendo un degradado con máquina"></video>
+          <figcaption><b>Práctica real</b>Degradado con máquina</figcaption></figure>
+        <figure><video src="../vid/alumna_corte_2.mp4" data-poster="../vid/alumna_corte_2.webp" muted loop playsinline preload="none" data-auto aria-label="Alumna cortando el cabello a un niño en clase"></video>
+          <figcaption><b>Práctica real</b>Corte a cliente real</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INCLUYE -->
+  <section aria-labelledby="s4" data-cta="3">
     <p class="kicker">Todo esto incluye</p>
     <h2 id="s4">Lo que te llevas en <span class="g">6 meses</span></h2>
     <div class="incl">
@@ -262,8 +300,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
   </section>
 
 <div class="pz-mid" role="note"><span class="pz-pin" aria-hidden="true">💈</span><span class="pz-tx"><b>Clases presenciales en Piura</b><span>Aprendes en nuestra barbería y escuela de Castilla, Piura, con clientes y modelos reales.</span></span><a href="../ubicacion/">📍 Ver mapa</a></div>
-  <!-- 4. PREGUNTAS -->
-  <section aria-labelledby="s5" data-cta="3">
+  <!-- 5. PREGUNTAS -->
+  <section aria-labelledby="s5" data-cta="4">
     <p class="kicker">Dudas de precio</p>
     <h2 id="s5">Preguntas <span class="g">frecuentes</span></h2>
     <details class="q"><summary>¿Tengo que pagar todo el curso junto?</summary><p>No. Pagas S/ 59 de matrícula para separar tu vacante y luego S/ 197 por cada módulo, un módulo por mes, durante 6 meses.</p></details>
@@ -274,8 +312,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
     <details class="q"><summary>Nunca he cortado, ¿puedo inscribirme?</summary><p>Sí. El curso empieza desde cero, para hombres y mujeres, y practicas desde la primera semana.</p></details>
   </section>
 
-  <!-- 5. CIERRE -->
-  <section class="cierre" aria-labelledby="s6" data-cta="4">
+  <!-- 6. CIERRE -->
+  <section class="cierre" aria-labelledby="s6" data-cta="5">
     <p class="kicker" style="justify-content:center">Separa tu vacante hoy</p>
     <h2 id="s6">Empieza con <span class="g">S/ 59</span></h2>
     <p class="lead" style="max-width:36ch;margin:8px auto 0">Elige tu grupo. Los cupos se separan por orden de llegada.</p>
@@ -325,6 +363,7 @@ if(vigentes.length){ var n0 = Math.round((pISO(vigentes[0].f)-hoy)/864e5); docum
 var CTA = [
   ['Solo en diciembre', 'Separa tu cupo con S/ 59', 'Hola, vi la página de precios y quiero separar mi cupo con la matrícula de diciembre de S/ 59. ¿Qué turnos tienen disponibles?'],
   ['Matrícula S/ 59 · antes S/ 100', 'Reservar mi cupo ahora', 'Hola, vi los precios y quiero reservar mi cupo ahora con la matrícula de S/ 59. ¿Qué turnos tienen disponibles?'],
+  ['Yo también quiero aprender', 'Separar mi cupo', 'Hola, vi el testimonio de sus alumnos y yo también quiero aprender barbería. Quiero separar mi cupo con la matrícula de S/ 59.'],
   ['Desde tu primer mes', 'Obtén tu polo y tu cupo', 'Hola, quiero separar mi cupo con la matrícula de S/ 59 y obtener mi polo de Callao For Men.'],
   ['¿Te quedó una duda? Escríbenos', 'Separar mi cupo', 'Hola, tengo una duda sobre el curso de barbería y quiero separar mi cupo con la matrícula de S/ 59.'],
   ['Los cupos vuelan', 'Separar mi cupo ahora', 'Hola, quiero separar mi cupo ahora con la matrícula de S/ 59. ¿Qué turnos tienen disponibles?']
@@ -345,6 +384,25 @@ if('IntersectionObserver' in window){
 }
 setInterval(function(){ btnF.classList.remove('late'); void btnF.offsetWidth; btnF.classList.add('late'); }, 7000);
 
+/* Videos: las fotos de portada cargan al acercarse; los clips en silencio corren solo a la vista */
+(function(){
+  var calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var posters = document.querySelectorAll('video[data-poster]'), clips = document.querySelectorAll('video[data-auto]');
+  function portada(v){ v.poster = v.dataset.poster; }
+  if('IntersectionObserver' in window){
+    var pio = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ portada(e.target); pio.unobserve(e.target); } }); }, { rootMargin:'700px 0px' });
+    posters.forEach(function(v){ pio.observe(v); });
+    if(!calma){
+      var vio = new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target; if(e.isIntersecting){ var p = v.play(); if(p && p.catch) p.catch(function(){}); } else v.pause(); }); }, { threshold:.35 });
+      clips.forEach(function(v){ vio.observe(v); });
+    }
+  } else posters.forEach(portada);
+  var v = document.querySelector('.vwrap video'), b = document.querySelector('.vwrap .play');
+  v.controls = false;
+  b.addEventListener('click', function(){ v.controls = true; b.classList.add('hide'); var p = v.play(); if(p && p.catch) p.catch(function(){}); v.focus(); });
+  v.addEventListener('play', function(){ v.controls = true; b.classList.add('hide'); });
+  v.addEventListener('ended', function(){ v.controls = false; b.classList.remove('hide'); });
+})();
 </script>
 </body>
 </html>
