@@ -465,6 +465,34 @@ main{padding:18px 0 110px;overflow-x:hidden}
 .ini-box > div > span{font-size:14px;color:var(--muted);display:block;margin-top:2px}
 .cal-d.ini{outline:2px solid #2ec4b6;outline-offset:-2px;background:rgba(46,196,182,.22)!important;color:var(--text)}
 input.flash{box-shadow:0 0 0 3px rgba(46,196,182,.7)}
+/* === Educador por alumno === */
+.edu-tag{color:var(--gold-soft);white-space:nowrap}
+.edu-tag.sin{color:#f5c869}
+.edu-bar{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:12px}
+.edu-bar .chips{width:100%}
+.chip-warn{border-color:rgba(240,180,60,.45);color:#f5c869}
+.chip-warn[aria-pressed="true"]{border-color:#f5c869;background:rgba(240,180,60,.15);color:#f5c869}
+.edu-pick .opt > span b{display:block;font-weight:600}
+.edu-now{display:flex;gap:12px;align-items:center}
+.edu-now b{display:block}
+.edu-cuenta{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.edu-cuenta b{font-family:var(--display);font-size:22px;color:var(--gold-soft);line-height:1}
+.edu-cuenta span{flex:1;font-size:14px;color:var(--muted)}
+.edu-cuenta .link{background:none;border:0;color:var(--gold-soft);font-weight:700;font-size:14px;padding:6px 0}
+.edu-aviso{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(227,167,47,.14),var(--panel))}
+.edu-aviso b{display:block}
+.edu-aviso span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.rep-row{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.rep-row:first-child{border-top:0}
+.rep-row .who{display:flex;gap:10px;align-items:center}
+.rep-row .who b{display:block;font-size:15px}
+.rep-row.cambio .who b::after{content:" • cambio";color:var(--gold-soft);font-size:12px;font-weight:600}
+.rep-seg{display:flex;flex-wrap:wrap;gap:6px}
+.rep-seg label{position:relative;flex:1 1 0;min-width:84px}
+.rep-seg input{position:absolute;opacity:0;pointer-events:none}
+.rep-seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);font-size:14px;font-weight:600;color:var(--muted);text-align:center}
+.rep-seg input:checked + span{border-color:var(--gold);background:rgba(227,167,47,.14);color:var(--gold-soft)}
+.rep-seg input:focus-visible + span{outline:3px solid var(--gold-soft)}
 </style>
 </head>
 <body>
@@ -756,7 +784,7 @@ const API_FIJA = (API_URL && API_URL.indexOf('__')!==0) ? API_URL : '';
 const API_ACTIVA = API_FIJA || lsGet('cfm_api','');
 const MODO_RECORRIDO = 'no' === 'si';
 const DEMO = MODO_RECORRIDO || !API_ACTIVA;
-const DEMO_KEY = MODO_RECORRIDO ? 'cfm_recorrido_v1' : 'cfm_sistema_demo_v4';
+const DEMO_KEY = MODO_RECORRIDO ? 'cfm_recorrido_v1' : 'cfm_sistema_demo_v5';
 const API = {
   async call(accion, datos){
     const pin = S.pin;
@@ -788,7 +816,8 @@ function semilla(){
     educadores:[
       { id:'e1', nombre:'Profe Marco (demo)', celular:'900000001', pin:'1111', turnos:'LM-M,LM-T', activo:true },
       { id:'e2', nombre:'Profe Rocío (demo)', celular:'900000002', pin:'2222', turnos:'SD-M,DFD', activo:true },
-      { id:'e3', nombre:'Profe Iván (demo)', celular:'900000003', pin:'3333', turnos:'MJ-M,MJ-T', activo:true }
+      { id:'e3', nombre:'Profe Iván (demo)', celular:'900000003', pin:'3333', turnos:'MJ-M,MJ-T', activo:true },
+      { id:'e4', nombre:'Profe Luis (demo)', celular:'900000004', pin:'4444', turnos:'SD-M,DFD', activo:true }
     ] };
   let seed = 7; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
   plan.forEach((p,i)=>{
@@ -808,6 +837,8 @@ function semilla(){
   });
   db.notas.push({ id:'n1', fecha:addD(H,-3), alumnoId:'a2', modulo:3, autor:'Profe Marco (demo)', texto:'Buen pulso en el low fade. Debe practicar la transición en la zona del parietal.' });
   db.notas.push({ id:'n2', fecha:addD(H,-6), alumnoId:'a12', modulo:2, autor:'Profe Rocío (demo)', texto:'Muy puntual. Ya domina guías y patillera; listo para cortes en tendencia con modelo.' });
+  [['a11','e2'],['a12','e2'],['a13','e4'],['a14','e4'],['a17','e2']].forEach(([al,ed],k)=>{ const e=db.educadores.find(x=>x.id===ed);
+    db.notas.push({ id:'ne'+k, fecha:addD(H,-20), alumnoId:al, modulo:1, autor:'Dirección', texto:`🎓 Educador asignado: ${e.nombre} [ed:${e.id}]` }); });
   return db;
 }
 
@@ -820,6 +851,8 @@ const S = {
   tab: 'modulos',
   filtroTurno: 'todos',
   filtroModulo: 0,
+  filtroEdu: 'todos',
+  fEdu: null,
   buscar: '',
   att: {},       // borrador de asistencia { alumnoId: estado }
   attFecha: null,
@@ -883,6 +916,92 @@ function ingresoDe(a){
 }
 function matPrevia(a){ return !!a && (a.matPrevia==='si' || (S.data.notas||[]).some(x=>x.alumnoId===a.id && RX_ING.test(x.texto||'') && /matrícula pagada antes/i.test(x.texto))); }
 function notaIngreso(m, matPrev){ return `📌 Ingresó directo al Módulo ${m}. ${m>2?`Módulos 1 a ${m-1} convalidados`:'Módulo 1 convalidado'} (no se cobra${m>2?'n':''}).${matPrev?' Matrícula pagada antes.':''}`; }
+/* ===== Educador de cada alumno =====
+   Se guarda como una nota especial del alumno (igual que el ingreso directo), así funciona
+   con el mismo servidor de Google. La última nota de este tipo es su educador actual;
+   las anteriores quedan como historial. */
+const RX_EDU = /^🎓 Educador asignado: (.*) \[ed:([^\]]+)\]$/;
+const esNotaEdu = n => RX_EDU.test(String(n?.texto||''));
+function notaEdu(e){ return e ? `🎓 Educador asignado: ${e.nombre} [ed:${e.id}]` : '🎓 Educador asignado: Sin asignar [ed:-]'; }
+function idxEdu(){
+  const d = S.data; if(d.__edu) return d.__edu;
+  const m = {};
+  (d.notas||[]).forEach(n=>{ const r = String(n.texto||'').match(RX_EDU); if(!r) return;
+    (m[n.alumnoId] = m[n.alumnoId] || []).push({ id: r[2]==='-' ? '' : r[2], nombre: r[1], fecha: n.fecha, autor: n.autor }); });
+  Object.defineProperty(d, '__edu', { value:m, enumerable:false, configurable:true });
+  return m;
+}
+const edActivo = e => !!e && e.activo!==false && e.activo!=='false';
+function eduInfo(id, nombreNota){
+  if(!id) return null;
+  const e = (S.data.educadores||[]).find(x=>String(x.id)===String(id));
+  return { id:String(id), nombre: e ? e.nombre : (nombreNota||'Educador'), existe: !!e, activo: edActivo(e) };
+}
+function historialEdu(a){ return a ? (idxEdu()[a.id] || []) : []; }
+function eduDe(a){ const h = historialEdu(a), u = h[h.length-1]; return u ? eduInfo(u.id, u.nombre) : null; }
+function eduIdDe(a){ const e = eduDe(a); return e && e.existe ? e.id : ''; }   /* '' = sin educador */
+function eduCorto(e){
+  const n1 = String(e?.nombre||'').trim().split(/\s+/)[0] || '';
+  const rep = (S.data.educadores||[]).filter(x=>String(x.id)!==String(e.id) && String(x.nombre||'').trim().split(/\s+/)[0].toLowerCase()===n1.toLowerCase()).length;
+  return rep ? e.nombre : n1;
+}
+/* Educadores que intervienen en un turno: los que tienen el turno + los asignados a sus alumnos */
+function edusTurno(turno){
+  const m = new Map();
+  educadoresDe(turno).forEach(e=>m.set(String(e.id), eduInfo(e.id)));
+  alumnosDe(turno).forEach(a=>{ const e = eduDe(a); if(e && e.existe && !m.has(e.id)) m.set(e.id, e); });
+  return [...m.values()];
+}
+function fEduTurno(turno){
+  const eds = edusTurno(turno); if(eds.length<2) return 'todos';
+  const f = S.fEdu, als = alumnosDe(turno);
+  if(f==='todos') return f;
+  if(f==='sin') return als.some(a=>!eduIdDe(a)) ? f : 'todos';
+  if(f && eds.some(e=>e.id===f)) return f;
+  const ses = S.data.sesion;
+  if(ses.role==='educador' && als.some(a=>eduIdDe(a)===String(ses.id))) return String(ses.id);
+  return 'todos';
+}
+function filtrarEdu(als, f){ return f==='todos' ? als : f==='sin' ? als.filter(a=>!eduIdDe(a)) : als.filter(a=>eduIdDe(a)===f); }
+function chipsEdu(turno, als){
+  const yo = S.data.sesion.role==='educador' ? String(S.data.sesion.id) : '';
+  const eds = edusTurno(turno).sort((x,y)=>(y.id===yo)-(x.id===yo)); if(eds.length<2) return '';
+  const f = fEduTurno(turno);
+  const sin = als.filter(a=>!eduIdDe(a)).length;
+  return `<div class="chips edu-chips" role="group" aria-label="Filtrar por educador">
+    <button class="chip" data-act="fEdu" data-e="todos" aria-pressed="${f==='todos'}">Todos · ${als.length}</button>
+    ${eds.map(e=>{ const n = als.filter(a=>eduIdDe(a)===e.id).length; return `<button class="chip" data-act="fEdu" data-e="${esc(e.id)}" aria-pressed="${f===e.id}">🎓 ${esc(e.id===yo?'Mis alumnos':eduCorto(e))} · ${n}</button>`; }).join('')}
+    ${sin?`<button class="chip chip-warn" data-act="fEdu" data-e="sin" aria-pressed="${f==='sin'}">Sin educador · ${sin}</button>`:''}
+  </div>`;
+}
+/* Etiqueta corta del educador para las filas de alumnos */
+function tagEdu(a){
+  const e = eduDe(a), dueno = esDueno();
+  if(e && e.existe) return (dueno || edusTurno(a.turno).length>1) ? `<span class="edu-tag">🎓 ${esc(eduCorto(e))}</span>` : '';
+  return dueno && a.estado==='Activo' ? `<span class="edu-tag sin">🎓 Sin educador</span>` : '';
+}
+/* Opciones para elegir educador (formulario y perfil) */
+function optsEdu(turno, sel, nombre='fEdu'){
+  if(!turno) return `<p class="small dim" style="margin:0;grid-column:1/-1">Primero elige el turno.</p>`;
+  const lista = (S.data.educadores||[]).filter(e=>edActivo(e) || String(e.id)===String(sel))
+    .map(e=>({ e, tiene: String(e.turnos).split(',').includes(turno) }))
+    .sort((x,y)=>(y.tiene-x.tiene) || String(x.e.nombre).localeCompare(String(y.e.nombre)));
+  if(!lista.length) return `<p class="small dim" style="margin:0;grid-column:1/-1">Todavía no tienes educadores. Agrégalos en <b>Equipo</b>.</p>`;
+  return lista.map(({e,tiene})=>`<label class="opt"><input type="radio" name="${nombre}" value="${esc(e.id)}" ${String(sel)===String(e.id)?'checked':''}><span><b>🎓 ${esc(e.nombre)}</b><small>${tiene?'Da este turno':'<span style="color:#f5c869">⚠️ No tiene este turno</span>'}</small></span></label>`).join('')
+    + `<label class="opt"><input type="radio" name="${nombre}" value="" ${sel===''?'checked':''}><span><b>Sin asignar</b><small>Lo eliges después</small></span></label>`;
+}
+/* Educador que se marca solo al inscribir: el único educador del turno (si hay uno solo) */
+function eduPorDefecto(turno){ const eds = turno ? educadoresDe(turno) : []; return eds.length===1 ? String(eds[0].id) : null; }
+function hintEdu(turno){
+  if(!turno) return '';
+  const n = educadoresDe(turno).length;
+  return n>1 ? `Este turno tiene ${n} educadores: elige con quién va a estudiar.` : n===1 ? 'Si algún día cambia de educador, lo cambias desde su perfil.' : '⚠️ Ningún educador tiene este turno todavía. Asígnaselo en Equipo.';
+}
+async function asignarEdu(alumnoId, eduId, msg){
+  const e = eduId ? eduInfo(eduId) : null;
+  return ejecutar('agregarNota', { alumnoId, texto: notaEdu(e) }, msg);
+}
+
 function hojaConvalidar(id){
   const a = S.data.alumnos.find(x=>x.id===id); if(!a) return; const max = Number(a.modulo)||1;
   abrirHoja(`${hHead('Convalidar módulos', esc(a.nombre))}
@@ -1008,6 +1127,17 @@ document.addEventListener('change', e=>{
   if(ambos){ $('#pMontoMat').value = precioMat(al); $('#pMonto').value = precioMens(al); }
   else if(con==='Matrícula') $('#pMonto').value = precioMat(al);
   else if(con==='Mensualidad') $('#pMonto').value = precioMens(al);
+});
+document.addEventListener('change', e=>{
+  const r = e.target;
+  if(r.name==='fEdu'){ const box = $('#fEduOpts'); if(box) box.dataset.auto = ''; return; }
+  if(r.name!=='fTurno') return;
+  const box = $('#fEduOpts'); if(!box) return;
+  const actual = box.querySelector('input[name=fEdu]:checked');
+  let sel = actual ? actual.value : null;
+  if(!actual || box.dataset.auto){ sel = eduPorDefecto(r.value); box.dataset.auto = sel!=null ? '1' : ''; }
+  box.innerHTML = optsEdu(r.value, sel);
+  $('#fEduHint').textContent = hintEdu(r.value);
 });
 document.addEventListener('change', e=>{
   const r = e.target; if(r.name!=='fTurno') return;
@@ -1168,6 +1298,10 @@ function vInicio(){
       : `<div class="ok-empty">✅ Todo en orden: nadie con faltas seguidas ni pagos vencidos.</div>`}
     </section>
 
+    ${(()=>{ const pend = TURNOS.map(t=>({ t, n: edusTurno(t.id).length ? alumnosDe(t.id).filter(a=>!eduIdDe(a)).length : 0 })).filter(x=>x.n); const tot = pend.reduce((s,x)=>s+x.n,0);
+      return tot ? `<section class="sec"><div class="edu-aviso"><div><b>🎓 ${tot} alumno${tot===1?'':'s'} sin educador asignado</b><span>Toca un turno y elige con qué educador estudia cada uno.</span></div>
+        <div class="chips">${pend.map(x=>`<button class="chip" data-act="repartir" data-t="${x.t.id}">${x.t.ic} ${esc(tNombre(x.t.id))} · ${x.n}</button>`).join('')}</div></div></section>` : ''; })()}
+
     <section class="sec"><div class="sec-h"><h2>Tus 6 turnos</h2><button class="link" data-act="ir" data-v="turnos">Ver todos ›</button></div>
       <div class="grid g2-lg">${TURNOS.map(cardTurno).join('')}</div>
     </section>
@@ -1180,7 +1314,7 @@ function vInicio(){
 
     <section class="sec"><details class="help"><summary>¿Cómo se usa el sistema? ›</summary><ol>
       <li><b>Agrega tus educadores</b> en <b>Equipo</b>, asígnales su turno y mándales su PIN por WhatsApp.</li>
-      <li><b>Inscribe a cada alumno</b> con <b>+ Nuevo alumno</b>: eliges su turno y el módulo en que empieza.</li>
+      <li><b>Inscribe a cada alumno</b> con <b>+ Nuevo alumno</b>: eliges su turno, <b>su educador</b> y el módulo en que empieza.</li>
       <li><b>En cada clase</b> el educador toca <b>Tomar asistencia</b> y marca: asistió, tarde, faltó o justificó.</li>
       <li><b>Cada mes</b> pasa al alumno al siguiente módulo desde su perfil.</li>
       <li><b>Tú revisas aquí</b> la meta, los avisos de faltas y los pagos pendientes.</li>
@@ -1194,7 +1328,8 @@ function cardTurno(t){
     <div class="top"><div><h3>${t.ic} ${esc(t.dias)}</h3><div class="when">${t.franja} · ${t.horario}</div></div>
       <div class="mini-ring" style="--p:${asis||0};--c:${asis==null?'var(--panel-3)':asis>=85?'var(--ok)':asis>=70?'var(--warn)':'var(--bad)'}" title="Asistencia"><b>${asis==null?'—':asis+'%'}</b></div></div>
     <div class="meta"><span class="badge b-gold">👥 ${n} alumno${n===1?'':'s'}</span>
-      ${eds.length?eds.map(e=>`<span class="badge">🎓 ${esc(e.nombre)}</span>`).join(''):`<span class="badge b-warn">Sin educador</span>`}
+      ${eds.length?eds.map(e=>`<span class="badge">🎓 ${esc(e.nombre)}${eds.length>1?` · ${als.filter(a=>eduIdDe(a)===String(e.id)).length}`:''}</span>`).join(''):`<span class="badge b-warn">Sin educador</span>`}
+      ${eds.length && als.some(a=>!eduIdDe(a)) ? `<span class="badge b-warn">${als.filter(a=>!eduIdDe(a)).length} sin educador</span>` : ''}
       ${hayClase(t.id)?'<span class="badge b-info">Hoy hay clase</span>':''}${badgeInicio(t.id)}${badgeIngreso(t.id)}</div>
     ${n?`<div class="modbar">${dist.filter(x=>x.c).map(x=>`<i style="width:${x.c/n*100}%;background:${x.m.color}" title="Módulo ${x.m.n}: ${x.c}"></i>`).join('')}</div>
     <div class="legend">${dist.filter(x=>x.c).map(x=>`<span style="--mc:${x.m.color}">M${x.m.n}: ${x.c}</span>`).join('')}</div>`
@@ -1226,7 +1361,7 @@ function vTurno(){
     <section class="t-hero" style="--tc:${t.color}">
       <p class="kicker" style="color:${t.color}">${t.ic} Turno ${esc(t.franja)}</p>
       <h1>${esc(t.dias)}</h1>${porIniciar(t.id)?`<div style="margin-top:6px">${badgeInicio(t.id)}</div>`:''}${ingresoTurno(t.id)?`<div style="margin-top:6px">${badgeIngreso(t.id)}</div>`:''}
-      <div class="when">${t.horario}${eds.length?' · '+eds.map(e=>'🎓 '+esc(e.nombre)).join(', '):''}</div>
+      <div class="when">${t.horario}${eds.length?' · '+eds.map(e=>'🎓 '+esc(e.nombre)+(eds.length>1?` (${als.filter(a=>eduIdDe(a)===String(e.id)).length})`:'')).join(', '):''}</div>
       <div class="facts">
         <div class="fact"><b class="num">${als.length}</b><span>alumnos</span></div>
         <div class="fact"><b class="num" style="color:${asis==null?'inherit':asis>=85?'var(--ok)':asis>=70?'var(--warn)':'var(--bad)'}">${asis==null?'—':asis+'%'}</b><span>asistencia 30 días</span></div>
@@ -1245,10 +1380,10 @@ function vTurno(){
 
 function filaAlumno(a, extra=''){
   const m = MOD(a.modulo), s = statsAsis(a.id);
-  const pago = esDueno() ? estadoPago(a) : null;
+  const pago = esDueno() ? estadoPago(a) : null, tg = tagEdu(a);
   return `<button class="st" data-act="perfil" data-id="${a.id}" style="--mc:${m.color}">
     <span class="av">${esc(ini(a.nombre))}</span>
-    <span class="nm"><b>${esc(a.nombre)}</b><span>${extra || (a.fechaInicio>hoy() ? `<span style="color:#2ec4b6">🆕 Ingresa el ${fDia(a.fechaInicio)} ${fCorta(a.fechaInicio)}</span>` : '') || `Asistencia ${s.pct==null?'—':s.pct+'%'}${s.seguidas>=2?` · <span style="color:var(--bad)">${s.seguidas} faltas seguidas</span>`:''}`}</span></span>
+    <span class="nm"><b>${esc(a.nombre)}</b><span>${extra || (a.fechaInicio>hoy() ? `<span style="color:#2ec4b6">🆕 Ingresa el ${fDia(a.fechaInicio)} ${fCorta(a.fechaInicio)}</span>` : '') || `Asistencia ${s.pct==null?'—':s.pct+'%'}${s.seguidas>=2?` · <span style="color:var(--bad)">${s.seguidas} faltas seguidas</span>`:''}`}${tg?` · ${tg}`:''}</span></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
       <span class="dots">${s.ultimos.slice(-5).map(r=>`<i class="dot ${r.estado}"></i>`).join('')}</span>
       ${pago && pago.cls!=='b-ok'?`<span class="badge ${pago.cls}">${pago.estado}</span>`:''}
@@ -1257,7 +1392,11 @@ function filaAlumno(a, extra=''){
 }
 
 function vModulos(t, als){
-  return `<div class="help" style="margin-bottom:12px">Cada alumno aparece en el módulo que está estudiando. Los puntos de colores son sus últimas clases:
+  const fe = fEduTurno(t.id), base = als; als = filtrarEdu(als, fe);
+  const eds = edusTurno(t.id), sinEd = base.filter(a=>!eduIdDe(a)).length;
+  const barraEdu = (chipsEdu(t.id, base) || (esDueno() && eds.length)) ? `<div class="edu-bar">${chipsEdu(t.id, base)}
+    ${esDueno() && eds.length && base.length ? `<button class="btn btn-line btn-sm" data-act="repartir" data-t="${t.id}">🎓 ${sinEd?`Asignar educador (${sinEd} sin asignar)`:'Repartir alumnos entre educadores'}</button>` : ''}</div>` : '';
+  return `${barraEdu}<div class="help" style="margin-bottom:12px">Cada alumno aparece en el módulo que está estudiando. Los puntos de colores son sus últimas clases:
     <span style="color:var(--ok)">●</span> asistió <span style="color:var(--warn)">●</span> tarde <span style="color:var(--bad)">●</span> faltó <span style="color:var(--info)">●</span> justificó.</div>
     ${MODULOS.map(m=>{ const lista = als.filter(a=>Number(a.modulo)===m.n); return `
     <section class="mod-sec" style="--mc:${m.color}">
@@ -1393,8 +1532,10 @@ function vCalendario(t){
     </div>
   </section>`;
 }
+function alsAsisFiltrados(turno, f){ return filtrarEdu(alumnosEnFecha(turno, f), fEduTurno(turno)); }
 function vListaAsis(t){
-  const f = S.attFecha, esDia = hayClase(t.id, f), als = alumnosEnFecha(t.id, f), regs = regsClase(t.id, f);
+  const f = S.attFecha, esDia = hayClase(t.id, f), todos = alumnosEnFecha(t.id, f), als = filtrarEdu(todos, fEduTurno(t.id)), regs = regsClase(t.id, f);
+  const verEdu = edusTurno(t.id).length>1 && fEduTurno(t.id)==='todos';
   const yaTomada = regs.length>0, ultimo = regs.slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))[0];
   const c = {A:0,T:0,F:0,J:0}; let sin = 0;
   als.forEach(a=>{ const e=S.att[a.id]; if(e) c[e]++; else sin++; });
@@ -1407,7 +1548,8 @@ function vListaAsis(t){
         <input type="date" class="date-in" id="attFecha" value="${f}" max="${hoy()}" aria-label="Elegir otra fecha" style="margin-top:6px"></details>
     </div>
     ${!esDia?`<div class="notice warn" style="margin-top:10px">Este turno normalmente no tiene clase los ${fDia(f)}. Si fue una clase de recuperación, puedes marcarla igual.</div>`:''}
-    ${!als.length?`<div class="notice" style="margin-top:10px">Ningún alumno de este turno había empezado todavía en esta fecha.</div>`:`
+    ${todos.length?`<div style="margin-top:12px">${chipsEdu(t.id, todos)}</div>`:''}
+    ${!todos.length?`<div class="notice" style="margin-top:10px">Ningún alumno de este turno había empezado todavía en esta fecha.</div>`:!als.length?`<div class="notice" style="margin-top:10px">No hay alumnos con ese educador en esta fecha. Toca <b>Todos</b> para ver el turno completo.</div>`:`
     <div class="att-sum">
       <div><b style="color:var(--ok)">${c.A}</b><span>Asistió</span></div>
       <div><b style="color:var(--warn)">${c.T}</b><span>Tarde</span></div>
@@ -1416,7 +1558,7 @@ function vListaAsis(t){
     </div>
     <div class="list-card">${als.map(a=>{ const m=MOD(a.modulo), e=S.att[a.id]; return `
       <div class="att-row" style="--mc:${m.color}">
-        <div class="who"><span class="av">${esc(ini(a.nombre))}</span><div><b>${esc(a.nombre)}</b><div class="small muted">Módulo ${m.n} · ${esc(m.titulo)}</div></div></div>
+        <div class="who"><span class="av">${esc(ini(a.nombre))}</span><div><b>${esc(a.nombre)}</b><div class="small muted">Módulo ${m.n} · ${esc(m.titulo)}${verEdu&&eduIdDe(a)?` · 🎓 ${esc(eduCorto(eduDe(a)))}`:''}</div></div></div>
         <div class="att-btns" role="group" aria-label="Asistencia de ${esc(a.nombre)}">
           ${['A','T','F','J'].map(k=>`<button data-act="marcar" data-id="${a.id}" data-e="${k}" aria-pressed="${e===k}"><i>${EST[k].ic}</i>${EST[k].t}</button>`).join('')}
         </div>
@@ -1452,6 +1594,13 @@ function vAlumnos(){
   const q = S.buscar.trim().toLowerCase();
   if(S.filtroTurno!=='todos') lista = lista.filter(a=>a.turno===S.filtroTurno);
   if(S.filtroModulo) lista = lista.filter(a=>Number(a.modulo)===S.filtroModulo);
+  const edsAl = (S.data.educadores||[]).filter(edActivo);
+  if(edsAl.length<2 && S.filtroEdu!=='sin') S.filtroEdu = 'todos';
+  if(S.filtroEdu!=='todos' && S.filtroEdu!=='sin' && !(S.data.educadores||[]).some(e=>String(e.id)===S.filtroEdu)) S.filtroEdu = 'todos';
+  if(S.filtroEdu==='sin') lista = lista.filter(a=>!eduIdDe(a));
+  else if(S.filtroEdu!=='todos') lista = lista.filter(a=>eduIdDe(a)===S.filtroEdu);
+  const yoEd = S.data.sesion.role==='educador' ? String(S.data.sesion.id) : '';
+  const listaEds = (S.data.educadores||[]).filter(e=>edActivo(e) || String(e.id)===S.filtroEdu);
   if(q) lista = lista.filter(a=>a.nombre.toLowerCase().includes(q) || String(a.celular).includes(q));
   const act = lista.filter(a=>a.estado==='Activo').sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const otros = lista.filter(a=>a.estado!=='Activo');
@@ -1464,7 +1613,11 @@ function vAlumnos(){
     <div class="chips" style="margin-top:8px">
       <button class="chip" data-act="fMod" data-m="0" aria-pressed="${!S.filtroModulo}">Todos los módulos</button>
       ${MODULOS.map(m=>`<button class="chip" data-act="fMod" data-m="${m.n}" aria-pressed="${S.filtroModulo===m.n}" style="${S.filtroModulo===m.n?`border-color:${m.color};color:${m.color};background:${m.color}1f`:''}">Módulo ${m.n}</button>`).join('')}</div>
-    <div class="list-card" style="margin-top:14px">${act.length? act.map(a=>filaAlumno(a, `${esc(tNombre(a.turno))} · Módulo ${a.modulo}`)).join('') : `<p class="muted" style="padding:14px 0;margin:0">${q||S.filtroModulo||S.filtroTurno!=='todos'?'No hay alumnos con ese filtro.':'Todavía no hay alumnos. '+(esDueno()?'Toca <b>+ Nuevo</b> para inscribir al primero.':'')}</p>`}</div>
+    ${listaEds.length>=2 || S.filtroEdu==='sin' ? `<div class="chips" style="margin-top:8px" role="group" aria-label="Filtrar por educador">
+      <button class="chip" data-act="fEduAl" data-e="todos" aria-pressed="${S.filtroEdu==='todos'}">Todos los educadores</button>
+      ${listaEds.map(e=>`<button class="chip" data-act="fEduAl" data-e="${esc(e.id)}" aria-pressed="${S.filtroEdu===String(e.id)}">🎓 ${esc(String(e.id)===yoEd?'Mis alumnos':e.nombre)}</button>`).join('')}
+      ${esDueno()?`<button class="chip chip-warn" data-act="fEduAl" data-e="sin" aria-pressed="${S.filtroEdu==='sin'}">Sin educador</button>`:''}</div>`:''}
+    <div class="list-card" style="margin-top:14px">${act.length? act.map(a=>filaAlumno(a, `${esc(tNombre(a.turno))} · Módulo ${a.modulo}`)).join('') : `<p class="muted" style="padding:14px 0;margin:0">${q||S.filtroModulo||S.filtroTurno!=='todos'||S.filtroEdu!=='todos'?'No hay alumnos con ese filtro.':'Todavía no hay alumnos. '+(esDueno()?'Toca <b>+ Nuevo</b> para inscribir al primero.':'')}</p>`}</div>
     ${otros.length?`<section class="sec"><div class="sec-h"><h2 class="muted">Retirados y egresados</h2></div><div class="list-card">${otros.map(a=>filaAlumno(a, `${a.estado} · ${esc(tNombre(a.turno))}`)).join('')}</div></section>`:''}`;
 }
 
@@ -1523,13 +1676,15 @@ function vPagos(){
 /* ---------- Equipo (dueño) ---------- */
 function vEquipo(){
   const eds = S.data.educadores;
-  return `<div class="page-title"><div><p class="kicker">Accesos</p><h1>Equipo</h1><p>Cada educador entra con su propio PIN y <b style="color:var(--text)">solo ve sus turnos</b>: alumnos, módulos y asistencia. No ve pagos ni otros turnos.</p></div></div>
+  return `<div class="page-title"><div><p class="kicker">Accesos</p><h1>Equipo</h1><p>Cada educador entra con su propio PIN y <b style="color:var(--text)">solo ve sus turnos</b>: alumnos, módulos y asistencia. Si dos educadores comparten un turno, cada uno ve primero <b style="color:var(--text)">sus alumnos asignados</b>. No ve pagos ni otros turnos.</p></div></div>
     <button class="btn btn-gold btn-block" data-act="nuevoEdu">+ Agregar educador</button>
     <div class="grid g2-lg" style="margin-top:14px">${eds.length? eds.map(e=>{ const ts=String(e.turnos).split(',').filter(Boolean); const on = e.activo!==false && e.activo!=='false'; return `
       <div class="card edu-card" style="${on?'':'opacity:.55'}">
         <div class="row"><span class="av" style="--mc:var(--gold)">${esc(ini(e.nombre))}</span>
           <div style="flex:1;min-width:0"><b style="display:block">${esc(e.nombre)}</b><span class="small muted">${on?'Con acceso':'Acceso desactivado'}${e.celular?' · '+esc(e.celular):''}</span></div></div>
         <div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">${ts.map(id=>`<span class="badge" style="background:${TMAP[id].color}22;color:${TMAP[id].color}">${TMAP[id].ic} ${esc(tNombre(id))}</span>`).join('')}</div>
+        ${(()=>{ const mis = activos(S.data.alumnos).filter(a=>eduIdDe(a)===String(e.id)); const porT = ts.map(id=>({id, n: mis.filter(a=>a.turno===id).length})).filter(x=>x.n);
+          return `<div class="edu-cuenta"><b class="num">${mis.length}</b><span>alumno${mis.length===1?'':'s'} asignado${mis.length===1?'':'s'}${porT.length>1?' · '+porT.map(x=>`${TMAP[x.id].ic} ${x.n}`).join(' · '):''}</span>${mis.length?`<button class="link" data-act="verAlumnosEdu" data-id="${esc(e.id)}">Ver ›</button>`:''}</div>`; })()}
         <div class="row"><span class="small muted">PIN</span><span class="pinbox num">${S.verPin[e.id]?esc(e.pin):'••••'}</span><button class="btn btn-ghost btn-sm" data-act="verPin" data-id="${e.id}">${S.verPin[e.id]?'Ocultar':'Ver'}</button></div>
         <div class="btn-row">
           ${on?`<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(e.celular, `Hola ${e.nombre.split(' ')[0]}, este es tu acceso al sistema de la Escuela Callao For Men.\n\n👉 ${appUrl()}\n🔑 Tu PIN: ${e.pin}\n\nAhí verás tu turno (${ts.map(tNombre).join(', ')}), tus alumnos por módulo y podrás tomar asistencia. No compartas tu PIN.`)}">Enviar acceso</a>`:''}
@@ -1748,13 +1903,15 @@ function htmlAcceso(a){
 function hojaPerfil(id){
   const a = S.data.alumnos.find(x=>x.id===id); if(!a) return;
   const m = MOD(a.modulo), s = statsAsis(a.id), t = TMAP[a.turno];
-  const notas = S.data.notas.filter(n=>n.alumnoId===a.id).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+  const notas = S.data.notas.filter(n=>n.alumnoId===a.id && !esNotaEdu(n)).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+  const ed = eduDe(a), edOk = ed && ed.existe, hist = historialEdu(a).slice().reverse();
   const p = esDueno() ? estadoPago(a) : null;
   const semanas = Math.max(0, Math.floor(dEntre(a.fechaInicio, hoy())/7));
   abrirHoja(`${hHead('Perfil del alumno')}
     <div class="prof-head" style="--mc:${m.color}"><span class="av lg">${esc(ini(a.nombre))}</span>
       <div style="flex:1;min-width:0"><h2>${esc(a.nombre)}</h2>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><span class="badge" style="background:${t.color}22;color:${t.color}">${t.ic} ${esc(tNombre(a.turno))}</span>
+        ${edOk?`<span class="badge b-gold">🎓 ${esc(ed.nombre)}</span>`:esDueno()?`<span class="badge b-warn">🎓 Sin educador</span>`:''}
         ${a.estado!=='Activo'?`<span class="badge b-warn">${esc(a.estado)}</span>`:''}</div>
         <div class="small muted" style="margin-top:6px">Empezó el ${fCorta(a.fechaInicio)} · ${semanas} semana${semanas===1?'':'s'} en la escuela</div></div></div>
     ${a.celular?`<div class="btn-row" style="margin-top:12px"><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(a.celular, `Hola ${a.nombre.split(' ')[0]}, te escribimos de la Escuela Callao For Men.`)}">WhatsApp</a><a class="btn btn-ghost btn-sm" href="tel:${esc(a.celular)}">Llamar</a></div>`:''}
@@ -1767,6 +1924,13 @@ function hojaPerfil(id){
         ${m.n<6?`<button class="btn btn-gold btn-sm" data-act="modulo" data-id="${a.id}" data-m="${m.n+1}">Pasar al módulo ${m.n+1} →</button>`:'<span class="badge b-ok">Último módulo</span>'}
         ${m.n>1?`<button class="btn btn-ghost btn-sm" data-act="modulo" data-id="${a.id}" data-m="${m.n-1}">← Regresar</button>`:''}
       </div></div>
+
+    ${esDueno()?`<div class="box"><h3>🎓 Educador</h3>
+      ${edOk?`<div class="edu-now"><span class="av" style="--mc:var(--gold)">${esc(ini(ed.nombre))}</span><div style="flex:1;min-width:0"><b>${esc(ed.nombre)}</b><span class="small muted">${hist[0]?.fecha?'Con este educador desde el '+fCorta(hist[0].fecha):''}${!ed.activo?' · <span style="color:#f5c869">acceso desactivado</span>':''}${!String((S.data.educadores.find(x=>String(x.id)===ed.id)||{}).turnos||'').split(',').includes(a.turno)?' · <span style="color:#f5c869">⚠️ no tiene este turno, no lo verá en su panel</span>':''}</span></div></div>`
+        :`<p class="small muted" style="margin:0">${ed&&!ed.existe?`Estaba con <b>${esc(ed.nombre)}</b>, que ya no está en el equipo. `:''}Todavía no tiene un educador asignado.</p>`}
+      <button class="btn btn-line btn-sm" style="margin-top:12px" data-act="eduAlumno" data-id="${a.id}">${edOk?'Cambiar de educador':'Asignar educador'}</button>
+      ${hist.length>1?`<details class="temas" style="margin-top:10px"><summary>Historial de educadores ›</summary><ul>${hist.map((h,i)=>`<li>${h.fecha?fCorta(h.fecha):''} · ${h.id?esc(eduInfo(h.id,h.nombre).nombre):'Sin asignar'}${i===0?' (actual)':''}</li>`).join('')}</ul></details>`:''}
+    </div>`:''}
 
     <div class="box"><h3>Asistencia</h3>
       <div style="display:flex;gap:14px;align-items:center">
@@ -1798,12 +1962,16 @@ function hojaPerfil(id){
 function hojaAlumno(id, turnoDef){
   const a = id ? S.data.alumnos.find(x=>x.id===id) : null;
   const tSel = a?.turno || turnoDef || '';
+  const eSel = a ? eduIdDe(a) : eduPorDefecto(tSel);
   abrirHoja(`${hHead(a?'Editar alumno':'Nuevo alumno', a?'':'Inscribe al alumno en su turno')}
     <form id="alumnoForm" data-id="${a?.id||''}">
       <div class="field"><label for="fNom">Nombres y apellidos</label><input id="fNom" required maxlength="60" value="${esc(a?.nombre||'')}" placeholder="Ej.: Luis Fernández"></div>
       <div class="field"><label for="fCel">Celular (WhatsApp)</label><input id="fCel" type="tel" inputmode="tel" maxlength="15" value="${esc(a?.celular||'')}" placeholder="9XXXXXXXX"></div>
       <div class="field"><span class="lbl">Turno (6 turnos)</span><div class="turn-pick">
         ${TURNOS.map(t=>`<label class="opt"><input type="radio" name="fTurno" value="${t.id}" ${tSel===t.id?'checked':''} required><span><i>${t.ic}</i><span><b>${esc(t.dias)}</b><small>${t.franja} · ${t.horario}${porIniciar(t.id)?` · <b style="color:#2ec4b6">inicia ${fCorta(inicioTurno(t.id))}</b>`:ingresoTurno(t.id)?` · <b style="color:#2ec4b6">nuevos ingresan ${fCorta(ingresoTurno(t.id))}</b>`:''}</small></span></span></label>`).join('')}</div></div>
+      <div class="field" id="fEduBox"><span class="lbl">🎓 Educador con el que va a estudiar</span>
+        <div class="opt-grid edu-pick" id="fEduOpts" data-auto="${!a && eSel!=null ? '1' : ''}">${optsEdu(tSel, eSel==null ? null : eSel)}</div>
+        <span class="small dim" id="fEduHint">${hintEdu(tSel)}</span></div>
       <div class="field"><span class="lbl">Módulo en que está</span><div class="mod-pick">
         ${MODULOS.map(m=>`<label class="opt"><input type="radio" name="fMod" value="${m.n}" ${(Number(a?.modulo)||1)===m.n?'checked':''}><span style="${''}">${m.n}</span></label>`).join('')}</div>
         <span class="small dim">${a?'Para pasarlo al siguiente módulo cada mes también puedes usar su perfil.':'Si empieza desde cero, déjalo en 1. Si ya viene avanzado, elige su módulo.'}</span></div>
@@ -1886,6 +2054,71 @@ function hojaEdu(id){
     </form>`);
 }
 
+function hojaEduAlumno(id){
+  const a = S.data.alumnos.find(x=>x.id===id); if(!a) return;
+  abrirHoja(`${hHead('Educador del alumno', esc(a.nombre)+' · '+esc(tNombre(a.turno)))}
+    <form id="eduAlForm" data-id="${a.id}">
+      <div class="field"><span class="lbl">¿Con qué educador va a estudiar?</span>
+        <div class="opt-grid edu-pick">${optsEdu(a.turno, eduIdDe(a), 'eaEdu')}</div>
+        <span class="small dim">El cambio queda guardado en su historial. El educador lo verá en su panel desde ahora.</span></div>
+      <button class="btn btn-gold btn-block" type="submit">Guardar educador</button>
+    </form>`);
+}
+
+/* Repartir varios alumnos de un turno entre sus educadores */
+function hojaRepartir(turno){
+  const t = TMAP[turno]; if(!t) return;
+  const als = alumnosDe(turno), eds = edusTurno(turno);
+  if(!als.length){ toast('Este turno todavía no tiene alumnos', true); return; }
+  if(!eds.length){ toast('Primero asígnale este turno a un educador en Equipo', true); return; }
+  abrirHoja(`${hHead('Repartir alumnos', `${t.ic} ${esc(tNombre(turno))} · ${als.length} alumno${als.length===1?'':'s'}`)}
+    <form id="repForm" data-t="${turno}">
+      <p class="small muted" style="margin:0 0 10px">Elige con qué educador estudia cada alumno. Solo se guardan los que cambies.</p>
+      <div class="chips" style="margin-bottom:12px">${eds.map(e=>`<button type="button" class="chip" data-act="repTodos" data-e="${esc(e.id)}">Todos con ${esc(eduCorto(e))}</button>`).join('')}</div>
+      <div class="list-card rep-list">${als.map(a=>{ const m = MOD(a.modulo), cur = eduIdDe(a); return `
+        <div class="rep-row" style="--mc:${m.color}" data-al="${a.id}" data-cur="${esc(cur)}">
+          <div class="who"><span class="av">${esc(ini(a.nombre))}</span><div style="min-width:0"><b>${esc(a.nombre)}</b><div class="small muted">Módulo ${m.n}${cur?'':' · <span style="color:#f5c869">sin educador</span>'}</div></div></div>
+          <div class="rep-seg" role="radiogroup" aria-label="Educador de ${esc(a.nombre)}">
+            ${eds.map(e=>`<label><input type="radio" name="rep_${a.id}" value="${esc(e.id)}" ${cur===e.id?'checked':''}><span>${esc(eduCorto(e))}</span></label>`).join('')}
+          </div>
+        </div>`; }).join('')}</div>
+      <p class="small dim" style="margin:10px 0 0">¿Falta un educador? Ve a <b>Equipo</b> y márcale este turno.</p>
+      <div class="sticky-save" style="position:sticky;bottom:0"><button class="btn btn-gold btn-block" type="submit" id="repGuardar">Guardar cambios</button></div>
+    </form>`);
+  contarReparto();
+}
+function cambiosReparto(){
+  return $$('#repForm .rep-row', sheet).map(r=>({ alumnoId:r.dataset.al, cur:r.dataset.cur, nuevo:r.querySelector('input:checked')?.value })).filter(x=>x.nuevo!=null && x.nuevo!==x.cur);
+}
+function contarReparto(){
+  const b = $('#repGuardar'); if(!b || b.dataset.busy) return;
+  const n = cambiosReparto().length;
+  b.textContent = n ? `Guardar ${n} cambio${n===1?'':'s'}` : 'Sin cambios todavía';
+  $$('#repForm .rep-row', sheet).forEach(r=>{ const v = r.querySelector('input:checked')?.value; r.classList.toggle('cambio', v!=null && v!==r.dataset.cur); });
+}
+async function guardarReparto(){
+  const cambios = cambiosReparto(), turno = $('#repForm')?.dataset.t;
+  if(!cambios.length){ toast('No cambiaste a ningún alumno', true); return; }
+  if(ocupado) return; ocupado = true;
+  const b = $('#repGuardar'); b.disabled = true; b.dataset.busy = '1';
+  let hechos = 0;
+  try{
+    for(const c of cambios){
+      b.textContent = `Guardando ${hechos+1} de ${cambios.length}…`;
+      S.data = await API.call('agregarNota', { alumnoId:c.alumnoId, texto: notaEdu(c.nuevo ? eduInfo(c.nuevo) : null) });
+      hechos++;
+    }
+    toast(`Listo: ${hechos} alumno${hechos===1?'':'s'} con su educador ✓`);
+    cerrarHoja();
+  }catch(e){
+    toast(`${hechos?`Se guardaron ${hechos} de ${cambios.length}. `:''}${e.message}`, true);
+    if(hechos) hojaRepartir(turno);
+  }finally{
+    ocupado = false; if(b.isConnected){ b.disabled = false; delete b.dataset.busy; contarReparto(); }
+    render();
+  }
+}
+
 /* =================== ACCIONES =================== */
 let ocupado = false;
 async function ejecutar(accion, datos, msg){
@@ -1903,7 +2136,7 @@ async function entrar(pin){
   try{
     S.data = await API.call('datos');
     if(!MODO_RECORRIDO) lsSet('cfm_pin', pin);
-    S.vista = esDueno() ? 'inicio' : esAlumno() ? 'mi' : 'turno'; S.tab = 'modulos'; S.turno = null; S.attFecha = null;
+    S.vista = esDueno() ? 'inicio' : esAlumno() ? 'mi' : 'turno'; S.tab = 'modulos'; S.turno = null; S.attFecha = null; S.fEdu = null; S.filtroEdu = 'todos';
   }catch(e){ S.data=null; S.pin=''; lsSet('cfm_pin',''); render(); toast(e.message, true); return; }
   render();
 }
@@ -1951,8 +2184,15 @@ sheet.addEventListener('submit', async e=>{
     }
     if(!f.dataset.id && $('#fMat')?.checked && !matPrev){ d.pagoMatricula = true; d.montoMatricula = vMat; d.medio = medio; }
     const men1 = !f.dataset.id && $('#fMen1')?.checked;
+    const eduIn = f.querySelector('input[name=fEdu]:checked');
+    if(!eduIn && $('#fEduOpts input[name=fEdu]')){ toast('Elige con qué educador va a estudiar', true); $('#fEduBox')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    const eduSel = eduIn ? eduIn.value : null;
     const antesP = new Set(S.data.pagos.map(p=>p.id)), antesA = new Set(S.data.alumnos.map(x=>x.id));
     if(await ejecutar('guardarAlumno', d, f.dataset.id?'Datos actualizados':'¡Alumno inscrito! 🎉')){
+      const alId = f.dataset.id || S.data.alumnos.find(x=>!antesA.has(x.id))?.id;
+      const alObj = alId ? S.data.alumnos.find(x=>x.id===alId) : null;
+      if(alObj && eduSel!=null && eduSel!==eduIdDe(alObj) && (eduSel || historialEdu(alObj).length))
+        await asignarEdu(alId, eduSel, f.dataset.id ? 'Datos y educador actualizados' : '');
       if(ingDir){ const nuevo = S.data.alumnos.find(x=>!antesA.has(x.id));
         if(nuevo) await ejecutar('agregarNota', { alumnoId:nuevo.id, texto: notaIngreso(Number(d.modulo), matPrev) }, ''); }
       if(men1){ const nuevo = S.data.alumnos.find(x=>!antesA.has(x.id));
@@ -1985,12 +2225,22 @@ sheet.addEventListener('submit', async e=>{
     const d = { id:f.dataset.id||undefined, nombre:$('#eNom').value, celular:$('#eCel').value, pin:$('#ePin').value.trim(), turnos:$$('input[name=eTur]:checked', f).map(x=>x.value), activo: $('#eAct') ? $('#eAct').checked : true };
     if(await ejecutar('guardarEducador', d, f.dataset.id?'Educador actualizado':'Acceso creado. Mándale su PIN por WhatsApp 📲')){ cerrarHoja(); render(); }
   }
+  if(f.id==='eduAlForm'){
+    const a = S.data.alumnos.find(x=>x.id===f.dataset.id); if(!a) return;
+    const v = f.querySelector('input[name=eaEdu]:checked')?.value;
+    if(v==null){ toast('Elige un educador', true); return; }
+    if(v===eduIdDe(a)){ cerrarHoja(); hojaPerfil(a.id); return; }
+    const e = v ? eduInfo(v) : null;
+    if(await asignarEdu(a.id, v, e ? `${a.nombre.split(' ')[0]} ahora estudia con ${e.nombre} 🎓` : 'Educador quitado')){ hojaPerfil(a.id); render(); }
+  }
+  if(f.id==='repForm') guardarReparto();
   if(f.id==='notaForm'){
     const tx = $('#notaTx').value.trim(); if(!tx){ toast('Escribe la observación', true); return; }
     if(await ejecutar('agregarNota', { alumnoId:f.dataset.id, texto:tx }, 'Observación guardada')){ hojaPerfil(f.dataset.id); render(); }
   }
 });
 sheet.addEventListener('input', e=>{ if(e.target.id==='prMens'||e.target.id==='prMat') precioTotal(); });
+sheet.addEventListener('change', e=>{ if(e.target.name && e.target.name.indexOf('rep_')===0) contarReparto(); });
 sheet.addEventListener('change', e=>{
   if(e.target.name==='pCon' || e.target.id==='pAl'){
     const a = S.data.alumnos.find(x=>x.id===$('#pAl').value);
@@ -2023,16 +2273,22 @@ document.addEventListener('click', async e=>{
     case 'calMes': { const [yy,mm]=S.attMes.split('-').map(Number); const dd=new Date(yy, mm-1+Number(b.dataset.d), 1); S.attMes=dd.getFullYear()+'-'+pad(dd.getMonth()+1); render(); break; }
     case 'calDia': S.attFecha=b.dataset.f; S.attMes=S.attFecha.slice(0,7); S.att=cargarAtt(S.turno,S.attFecha); render(); setTimeout(()=>$('#asDay')?.scrollIntoView({behavior:'smooth',block:'start'}),30); break;
     case 'marcar': S.att[id] = S.att[id]===b.dataset.e ? undefined : b.dataset.e; if(!S.att[id]) delete S.att[id]; render(); break;
-    case 'todosPresentes': alumnosEnFecha(S.turno, S.attFecha).forEach(a=>{ if(!S.att[a.id]) S.att[a.id]='A'; }); render(); toast('Marcados como asistió. Corrige a los que faltaron.'); break;
+    case 'todosPresentes': alsAsisFiltrados(S.turno, S.attFecha).forEach(a=>{ if(!S.att[a.id]) S.att[a.id]='A'; }); render(); toast('Marcados como asistió. Corrige a los que faltaron.'); break;
     case 'guardarAsis': {
       const als = alumnosEnFecha(S.turno, S.attFecha); const regs = als.filter(a=>S.att[a.id]).map(a=>({alumnoId:a.id, estado:S.att[a.id]}));
       if(!regs.length){ toast('Marca al menos a un alumno', true); break; }
-      const sin = als.length - regs.length;
+      const vis = alsAsisFiltrados(S.turno, S.attFecha), sin = vis.filter(a=>!S.att[a.id]).length;
       if(sin && !confirmar(`Faltan ${sin} alumno${sin>1?'s':''} por marcar. ¿Guardar igual?`)) break;
       if(await ejecutar('guardarAsistencia', { turno:S.turno, fecha:S.attFecha, registros:regs }, 'Asistencia guardada ✅')){ S.att=cargarAtt(S.turno,S.attFecha); render(); }
       break; }
     case 'fTurno': S.filtroTurno=b.dataset.t; render(); break;
     case 'fMod': S.filtroModulo=Number(b.dataset.m); render(); break;
+    case 'fEdu': S.fEdu=b.dataset.e; render(); break;
+    case 'fEduAl': S.filtroEdu=b.dataset.e; render(); break;
+    case 'verAlumnosEdu': S.vista='alumnos'; S.filtroEdu=id; S.filtroTurno='todos'; S.filtroModulo=0; S.buscar=''; window.scrollTo(0,0); render(); break;
+    case 'eduAlumno': hojaEduAlumno(id); break;
+    case 'repartir': hojaRepartir(b.dataset.t); break;
+    case 'repTodos': $$('#repForm .rep-row', sheet).forEach(r=>{ const i = r.querySelector(`input[value="${CSS.escape(b.dataset.e)}"]`); if(i) i.checked = true; }); contarReparto(); break;
     case 'perfil': hojaPerfil(id); break;
     case 'cerrar': cerrarHoja(); break;
     case 'verComprobante': hojaComprobante([id]); break;
