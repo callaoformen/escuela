@@ -465,6 +465,52 @@ main{padding:18px 0 110px;overflow-x:hidden}
 .ini-box > div > span{font-size:14px;color:var(--muted);display:block;margin-top:2px}
 .cal-d.ini{outline:2px solid #2ec4b6;outline-offset:-2px;background:rgba(46,196,182,.22)!important;color:var(--text)}
 input.flash{box-shadow:0 0 0 3px rgba(46,196,182,.7)}
+/* === Pago a educadores === */
+.pe-track{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.pe-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 2px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--dim);font:inherit;text-align:center}
+.pe-c b{font-family:var(--display);font-size:14px;font-weight:500;letter-spacing:.03em;color:inherit}
+.pe-c span{font-size:10.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+button.pe-c{cursor:pointer}
+.pe-c.pag{background:rgba(92,201,138,.16);border-color:rgba(92,201,138,.55);color:var(--ok)}
+.pe-c.pag.otro{background:rgba(122,167,255,.12);border-color:rgba(122,167,255,.45);color:#a9c4ff}
+.pe-c.pend{background:rgba(240,180,60,.14);border-color:#f0b43c;color:#f5c869}
+.pe-c.conv{border-style:dashed;opacity:.6}
+.pe-c.fut{opacity:.55}
+.pe-ley{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;font-size:11px;font-weight:700;vertical-align:-3px}
+.pe-ley.pag{background:rgba(92,201,138,.2);color:var(--ok)}.pe-ley.pend{background:rgba(240,180,60,.2);color:#f5c869}.pe-ley.fut{background:var(--panel-2);color:var(--dim)}
+.pe-hero{background:linear-gradient(135deg,rgba(227,167,47,.14),var(--panel));border:1px solid var(--gold);border-radius:20px;padding:16px}
+.pe-hero .row{display:flex;gap:12px;align-items:center}
+.pe-hero .row b{display:block;font-size:18px}
+.pe-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pe-stats>div{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 8px;text-align:center}
+.pe-stats b{display:block;font-family:var(--display);font-size:19px;line-height:1.1}
+.pe-stats span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.2}
+.pe-al{padding:12px 0;border-top:1px solid var(--line)}
+.pe-al:first-child{border-top:0}
+.pe-al-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.pe-nom{background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit;min-width:0}
+.pe-nom b{display:block;font-size:15px;border-left:3px solid var(--mc);padding-left:8px}
+.pe-nom span{display:block;font-size:12.5px;color:var(--muted);padding-left:11px}
+.pe-ev{padding:8px 0 10px;border-top:1px solid var(--line)}
+.pe-ev b{display:block;font-size:14.5px}
+.pe-ev span{font-size:13px;color:var(--muted)}
+.pe-chk{padding:10px 0;border-top:1px solid var(--line)}
+.pe-chk:first-child{border-top:0}
+.pe-chk b{display:block;font-size:15px;margin-bottom:6px}
+.pe-chk-ms{display:flex;flex-wrap:wrap;gap:6px}
+.pe-chk-ms label{position:relative}
+.pe-chk-ms input{position:absolute;opacity:0;pointer-events:none}
+.pe-chk-ms span{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);font-size:14px;font-weight:600;color:var(--muted)}
+.pe-chk-ms input:checked + span{border-color:#f0b43c;background:rgba(240,180,60,.15);color:#f5c869}
+.pe-chk-ms input:checked + span::before{content:"✓ "}
+.pe-total{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+.pe-total b{font-family:var(--display);font-size:20px;color:var(--gold-soft)}
+.pe-msg{white-space:pre-wrap;font:13px/1.45 inherit;font-family:inherit;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--muted);margin:12px 0}
+.pe-tarifa{background:none;border:0;color:var(--gold-soft);font-weight:700;text-decoration:underline;padding:0 4px;font-size:inherit}
+.edu-pago{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.kv-list>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.kv-list>div:first-child{border-top:0}
+.kv-list span{color:var(--muted)}
 /* === Educador por alumno === */
 .edu-tag{color:var(--gold-soft);white-space:nowrap}
 .edu-tag.sin{color:#f5c869}
@@ -784,7 +830,7 @@ const API_FIJA = (API_URL && API_URL.indexOf('__')!==0) ? API_URL : '';
 const API_ACTIVA = API_FIJA || lsGet('cfm_api','');
 const MODO_RECORRIDO = 'no' === 'si';
 const DEMO = MODO_RECORRIDO || !API_ACTIVA;
-const DEMO_KEY = MODO_RECORRIDO ? 'cfm_recorrido_v1' : 'cfm_sistema_demo_v5';
+const DEMO_KEY = MODO_RECORRIDO ? 'cfm_recorrido_v1' : 'cfm_sistema_demo_v6';
 const API = {
   async call(accion, datos){
     const pin = S.pin;
@@ -839,6 +885,8 @@ function semilla(){
   db.notas.push({ id:'n2', fecha:addD(H,-6), alumnoId:'a12', modulo:2, autor:'Profe Rocío (demo)', texto:'Muy puntual. Ya domina guías y patillera; listo para cortes en tendencia con modelo.' });
   [['a11','e2'],['a12','e2'],['a13','e4'],['a14','e4'],['a17','e2']].forEach(([al,ed],k)=>{ const e=db.educadores.find(x=>x.id===ed);
     db.notas.push({ id:'ne'+k, fecha:addD(H,-20), alumnoId:al, modulo:1, autor:'Dirección', texto:`🎓 Educador asignado: ${e.nombre} [ed:${e.id}]` }); });
+  db.notas.push({ id:'np1', fecha:addD(H,-5), alumnoId:'a12', modulo:2, autor:'Dirección', texto:'💵 Pago al educador Profe Rocío (demo): Módulo 1 · S/ 50 · Yape [pe:e2:1:50][pm:Yape]' });
+  db.notas.push({ id:'np2', fecha:addD(H,-5), alumnoId:'a11', modulo:1, autor:'Dirección', texto:'💵 Pago al educador Profe Rocío (demo): Módulo 1 · S/ 50 · Yape [pe:e2:1:50][pm:Yape]' });
   return db;
 }
 
@@ -926,7 +974,7 @@ function notaEdu(e){ return e ? `🎓 Educador asignado: ${e.nombre} [ed:${e.id}
 function idxEdu(){
   const d = S.data; if(d.__edu) return d.__edu;
   const m = {};
-  (d.notas||[]).forEach(n=>{ const r = String(n.texto||'').match(RX_EDU); if(!r) return;
+  (d.notas||[]).forEach(n=>{ if(n.autor!=='Dirección') return; const r = String(n.texto||'').match(RX_EDU); if(!r) return;
     (m[n.alumnoId] = m[n.alumnoId] || []).push({ id: r[2]==='-' ? '' : r[2], nombre: r[1], fecha: n.fecha, autor: n.autor }); });
   Object.defineProperty(d, '__edu', { value:m, enumerable:false, configurable:true });
   return m;
@@ -997,6 +1045,76 @@ function hintEdu(turno){
   const n = educadoresDe(turno).length;
   return n>1 ? `Este turno tiene ${n} educadores: elige con quién va a estudiar.` : n===1 ? 'Si algún día cambia de educador, lo cambias desde su perfil.' : '⚠️ Ningún educador tiene este turno todavía. Asígnaselo en Equipo.';
 }
+/* ===== Pagos de la escuela a los educadores =====
+   Aparte de lo que pagan los alumnos. Cada módulo (1 mes) de cada alumno se le paga a su educador.
+   Se guarda como nota especial del alumno escrita por la dirección:
+   [pe:idEducador:módulo:monto] = pagado · [pe-:módulo] = pago anulado · [pm:medio] = medio de pago */
+const TARIFA_KEY = 'cfm_tarifa_edu';
+const tarifaEdu = () => Number(lsGet(TARIFA_KEY, 50)) || 50;
+const RX_PE = /\[pe:([^:\]]+):([1-6]):(\d+(?:\.\d+)?)\]/g, RX_PEA = /\[pe-:([1-6])\]/g, RX_PM = /\[pm:([^\]]+)\]/, RX_PF = /\[pf:(\d{4}-\d{2}-\d{2})\]/;
+const esNotaPago = n => /\[pe-?:/.test(String(n?.texto||''));
+const esNotaSistema = n => esNotaEdu(n) || esNotaPago(n);
+function idxPago(){
+  const d = S.data; if(d.__pago) return d.__pago;
+  const porAl = {}, eventos = [];
+  (d.notas||[]).forEach(n=>{
+    const tx = String(n.texto||''); if(n.autor!=='Dirección' || !/\[pe-?:/.test(tx)) return;
+    const medio = (tx.match(RX_PM)||[])[1] || '', fecha = (tx.match(RX_PF)||[])[1] || n.fecha, al = (porAl[n.alumnoId] = porAl[n.alumnoId] || {});
+    const items = [...tx.matchAll(RX_PE)].map(r=>({ ed:r[1], m:Number(r[2]), monto:Number(r[3])||0 }));
+    items.forEach(it=>{ al[it.m] = { ed:it.ed, monto:it.monto, fecha, medio, nid:n.id }; });
+    [...tx.matchAll(RX_PEA)].forEach(r=>{ delete al[Number(r[1])]; });
+    if(items.length) eventos.push({ nid:n.id, fecha, alumnoId:n.alumnoId, medio, items });
+  });
+  eventos.sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha)));
+  const o = { porAl, eventos };
+  Object.defineProperty(d, '__pago', { value:o, enumerable:false, configurable:true });
+  return o;
+}
+function pagoMod(a, m){ return (idxPago().porAl[a.id]||{})[m] || null; }
+function inicioModulo(a, m){ return addD(a.fechaInicio, (Number(S.data.config.dias)||28)*(m-ingresoDe(a))); }
+/* Estado de un módulo de un alumno para el pago al educador */
+function estMod(a, m){
+  const pg = pagoMod(a, m);
+  if(pg) return { st:'pag', pago:pg };
+  if(m < ingresoDe(a)) return { st:'conv' };
+  if(a.estado!=='Retirado' && m <= (Number(a.modulo)||1) && a.fechaInicio && a.fechaInicio <= hoy()) return { st:'pend' };
+  return { st:'fut' };
+}
+function pendientesAl(a){ const r = []; for(let m=1;m<=6;m++) if(estMod(a,m).st==='pend') r.push(m); return r; }
+/* Alumnos que se le pagan a un educador: los que tiene asignados + los que ya se le pagaron alguna vez */
+function alumnosPagoDe(edId){
+  edId = String(edId);
+  return S.data.alumnos.filter(a=>eduIdDe(a)===edId || Object.values(idxPago().porAl[a.id]||{}).some(p=>String(p.ed)===edId))
+    .sort((x,y)=>(pendientesAl(y).length>0)-(pendientesAl(x).length>0) || x.nombre.localeCompare(y.nombre));
+}
+function pendientesDe(edId){
+  edId = String(edId); const r = [];
+  S.data.alumnos.forEach(a=>{ if(eduIdDe(a)===edId) pendientesAl(a).forEach(m=>r.push({a,m})); });
+  return r;
+}
+function resumenPagoEd(edId){
+  edId = String(edId);
+  const pend = pendientesDe(edId), mes = hoy().slice(0,7);
+  let pagado = 0, pagadoMes = 0, nPag = 0;
+  Object.values(idxPago().porAl).forEach(al=>Object.values(al).forEach(p=>{ if(String(p.ed)===edId){ pagado += p.monto; nPag++; if(String(p.fecha).slice(0,7)===mes) pagadoMes += p.monto; } }));
+  return { pend, porPagar: pend.length*tarifaEdu(), pagado, pagadoMes, nPag };
+}
+function textoPago(edId, mods, monto, medio, fecha){
+  const e = eduInfo(edId), lista = mods.slice().sort((x,y)=>x-y);
+  return `💵 Pago al educador ${e?e.nombre:''}: Módulo${lista.length>1?'s':''} ${lista.join(', ')} · ${soles(monto*lista.length)}${medio?' · '+medio:''} `
+    + lista.map(m=>`[pe:${edId}:${m}:${monto}]`).join('') + (medio?`[pm:${medio}]`:'') + (fecha && fecha!==hoy() ? `[pf:${fecha}]` : '');
+}
+/* Fila de 6 casillas (M1 a M6) */
+function trackPago(a, edVista){
+  const dueno = esDueno();
+  return `<div class="pe-track">${[1,2,3,4,5,6].map(m=>{
+    const e = estMod(a,m), otro = e.pago && edVista && String(e.pago.ed)!==String(edVista);
+    const lab = e.st==='pag' ? (otro ? '✓ '+esc(eduCorto(eduInfo(e.pago.ed)||{nombre:'otro'})) : '✓ '+soles(e.pago.monto).replace('S/ ','S/')) : e.st==='pend' ? 'Por pagar' : e.st==='conv' ? 'Conv.' : '—';
+    const tag = dueno && e.st!=='conv' ? 'button' : 'div';
+    return `<${tag} class="pe-c ${e.st}${otro?' otro':''}" ${tag==='button'?`data-act="peCelda" data-id="${a.id}" data-m="${m}" aria-label="Módulo ${m}: ${e.st==='pag'?'pagado':e.st==='pend'?'por pagar':'sin pago'}"`:''}><b>M${m}</b><span>${lab}</span></${tag}>`;
+  }).join('')}</div>`;
+}
+
 async function asignarEdu(alumnoId, eduId, msg){
   const e = eduId ? eduInfo(eduId) : null;
   return ejecutar('agregarNota', { alumnoId, texto: notaEdu(e) }, msg);
@@ -1070,7 +1188,7 @@ function render(){
   const dueno = esDueno(), alumno = esAlumno();
   const navItems = alumno ? [['mi','Inicio','home'],['temario','Clases','guia'],['mispagos','Pagos','pagos'],['misclases','Asistencia','check']] : dueno
     ? [['inicio','Inicio','home'],['turnos','Turnos','turnos'],['asistencia','Asistencia','check'],['alumnos','Alumnos','alumnos'],['pagos','Pagos','pagos'],['equipo','Equipo','equipo']]
-    : [['turno','Mi turno','turnos'],['asistencia','Asistencia','check'],['guia','Guía','guia'],['alumnos','Alumnos','alumnos']];
+    : [['turno','Mi turno','turnos'],['asistencia','Asistencia','check'],['guia','Guía','guia'],['alumnos','Alumnos','alumnos'],['pagoseduc','Mis pagos','pagos']];
   let body = '';
   switch(S.vista){
     case 'mi': body = vMiCurso(); break;
@@ -1085,10 +1203,12 @@ function render(){
     case 'alumnos': body = vAlumnos(); break;
     case 'pagos': body = vPagos(); break;
     case 'equipo': body = vEquipo(); break;
+    case 'pagosEdu': body = dueno ? vPagosEdu() : vInicio(); break;
+    case 'pagoseduc': body = vPagosEdu(); break;
     case 'ajustes': body = vAjustes(); break;
     default: body = alumno ? vMiCurso() : dueno ? vInicio() : vTurno();
   }
-  const navSel = (S.vista==='turno'||S.vista==='guia') && dueno ? 'turnos' : S.vista;
+  const navSel = (S.vista==='turno'||S.vista==='guia') && dueno ? 'turnos' : S.vista==='pagosEdu' ? 'equipo' : S.vista;
   app.innerHTML = `
     ${MODO_RECORRIDO?`<div class="rec-bar"><span class="rb-tx"><b>👀 Recorrido de ejemplo</b>Así se verá tu cuenta cuando te inscribas</span>
         <button class="rb-tour" data-act="tour">▶ Ver guía</button></div>`
@@ -1647,6 +1767,7 @@ function vPagos(){
     </div>`;
   return `<div class="page-title"><div><p class="kicker">Mensualidad estándar ${soles(d.config.mensualidad)} · cada 28 días</p><h1>Pagos</h1></div>
       <button class="btn btn-gold btn-sm" data-act="nuevoPago">+ Registrar</button></div>
+    ${(()=>{ const tot = edsPago().reduce((x,e)=>x+resumenPagoEd(e.id).porPagar,0); return edsPago().length ? `<button class="edu-pago" style="margin-bottom:12px" data-act="pagosEdu"><span>🎓 <b>Pago a educadores</b> · ${tot?`por pagar <b style="color:#f5c869">${soles(tot)}</b>`:'<b style="color:var(--ok)">al día</b>'}<br><span class="small muted">Lo que la escuela le paga a cada educador por módulo</span></span><span class="dim">›</span></button>` : ''; })()}
     <div class="grid g2">
       <div class="stat" style="--c:var(--ok)"><div class="lab">Cobrado este mes</div><div class="val">${soles(cobrado)}</div><div class="hint">${delMes.length} pago${delMes.length===1?'':'s'} registrados</div></div>
       <div class="stat" style="--c:var(--bad)"><div class="lab">Deuda vencida</div><div class="val">${soles(totalDeuda)}</div><div class="hint">${deben.length} alumno${deben.length===1?'':'s'}</div></div>
@@ -1673,18 +1794,73 @@ function vPagos(){
       <div class="list-card">${ok.length?ok.map(fila).join(''):'<p class="muted" style="margin:0;padding:14px 0">—</p>'}</div></section>`;
 }
 
+/* ---------- Pago a educadores (dueño) / Mis pagos (educador) ---------- */
+function edsPago(){
+  const conPago = new Set(); Object.values(idxPago().porAl).forEach(al=>Object.values(al).forEach(p=>conPago.add(String(p.ed))));
+  return (S.data.educadores||[]).filter(e=>edActivo(e) || conPago.has(String(e.id)));
+}
+function vPagosEdu(){
+  const dueno = esDueno(), T = tarifaEdu();
+  const eds = dueno ? edsPago() : [];
+  let sel = dueno ? S.pagoEd : String(S.data.sesion.id);
+  if(dueno && !eds.some(e=>String(e.id)===String(sel))){ const conPend = eds.find(e=>pendientesDe(e.id).length); sel = String((conPend||eds[0]||{}).id||''); }
+  if(dueno) S.pagoEd = sel;
+  const titulo = `<div class="page-title"><div><p class="kicker">${dueno?'De la escuela a tus educadores':'Lo que te paga la escuela'}</p><h1>${dueno?'Pago a educadores':'Mis pagos'}</h1>
+      <p>${dueno?`<b style="color:var(--gold-soft)">${soles(T)}</b> por alumno por cada módulo (1 módulo = 1 mes) <button class="link pe-tarifa" data-act="peTarifa">Cambiar</button><br>Esto es <b style="color:var(--text)">aparte</b> de los pagos de los alumnos.`:'Cada módulo de cada alumno tuyo que la escuela ya te pagó aparece con ✓.'}</p></div></div>`;
+  if(dueno && !eds.length) return titulo + `<div class="notice">Todavía no tienes educadores. Agrégalos en <b>Equipo</b>.</div>`;
+  const e = eduInfo(sel) || { id:sel, nombre:S.data.sesion.nombre };
+  const r = resumenPagoEd(sel), als = alumnosPagoDe(sel);
+  const sinEd = dueno ? activos(S.data.alumnos).filter(a=>!eduIdDe(a) && pendientesAl(a).length) : [];
+  const evs = idxPago().eventos.filter(v=>v.items.some(it=>String(it.ed)===String(sel))).slice().reverse();
+  const fechas = [...new Set(evs.map(v=>v.fecha))];
+  const vigente = (v, it) => { const p = (idxPago().porAl[v.alumnoId]||{})[it.m]; return p && p.nid===v.nid; };
+  const alNom = id => (S.data.alumnos.find(x=>x.id===id)||{}).nombre || 'Alumno';
+  return `${titulo}
+    ${dueno && eds.length>1 ? `<div class="chips" role="group" aria-label="Educador" style="margin-bottom:12px">${eds.map(x=>{ const n = pendientesDe(x.id).length; return `<button class="chip" data-act="peEd" data-e="${esc(x.id)}" aria-pressed="${String(x.id)===sel}">🎓 ${esc(x.nombre)}${n?` · <span style="color:#f5c869">${soles(n*T)}</span>`:' · ✓'}</button>`; }).join('')}</div>` : ''}
+    <section class="pe-hero">
+      <div class="row"><span class="av" style="--mc:var(--gold)">${esc(ini(e.nombre))}</span><div style="flex:1;min-width:0"><b>${esc(e.nombre)}</b><span class="small muted">${als.filter(a=>eduIdDe(a)===String(sel)&&a.estado==='Activo').length} alumnos activos asignados</span></div></div>
+      <div class="pe-stats">
+        <div><b class="num" style="color:${r.pend.length?'#f5c869':'var(--ok)'}">${soles(r.porPagar)}</b><span>${dueno?'Por pagar':'Por cobrar'} · ${r.pend.length} módulo${r.pend.length===1?'':'s'}</span></div>
+        <div><b class="num">${soles(r.pagadoMes)}</b><span>${dueno?'Pagado':'Cobrado'} en ${pISO(hoy()).toLocaleDateString('es-PE',{month:'long'})}</span></div>
+        <div><b class="num" style="color:var(--ok)">${soles(r.pagado)}</b><span>${dueno?'Pagado':'Cobrado'} en total · ${r.nPag} módulo${r.nPag===1?'':'s'}</span></div>
+      </div>
+      ${dueno && r.pend.length ? `<button class="btn btn-gold btn-block" style="margin-top:12px" data-act="pagarTodo" data-e="${esc(sel)}">💵 Registrar pago (${r.pend.length} módulo${r.pend.length===1?'':'s'} · ${soles(r.porPagar)})</button>` : ''}
+      ${dueno && !r.pend.length && als.length ? `<div class="ok-empty" style="margin-top:12px">✅ Al día: no le debes nada a ${esc(eduCorto(e))}.</div>` : ''}
+    </section>
+    ${sinEd.length ? `<div class="notice warn" style="margin-top:12px">🎓 ${sinEd.length} alumno${sinEd.length===1?'':'s'} sin educador asignado no ${sinEd.length===1?'aparece':'aparecen'} aquí. Asígnales su educador desde su perfil o con <b>Repartir</b> en el turno.</div>` : ''}
+    <section class="sec"><div class="sec-h"><h2>Por alumno</h2><span class="badge">${als.length}</span></div>
+      <p class="small muted" style="margin:-6px 0 8px"><span class="pe-ley pag">✓</span> pagado · <span class="pe-ley pend">!</span> por pagar (el alumno ya está en ese módulo) · <span class="pe-ley fut">—</span> todavía no llega${dueno?' · <b style="color:var(--gold-soft)">Toca una casilla</b> para pagar o ver el detalle.':''}</p>
+      ${als.length ? `<div class="list-card">${als.map(a=>{ const pe = pendientesAl(a).length, mio = eduIdDe(a)===String(sel); return `
+        <div class="pe-al" style="--mc:${MOD(a.modulo).color}">
+          <div class="pe-al-h">${dueno?`<button class="pe-nom" data-act="perfil" data-id="${a.id}">`:'<div class="pe-nom">'}<b>${esc(a.nombre)}</b><span>${esc(tNombre(a.turno))} · Módulo ${a.modulo}${a.estado!=='Activo'?` · ${esc(a.estado)}`:''}${!mio?' · ya no está contigo':''}</span>${dueno?'</button>':'</div>'}
+            ${pe&&mio?`<span class="badge b-warn">${soles(pe*T)}</span>`:''}</div>
+          ${trackPago(a, sel)}
+        </div>`; }).join('')}</div>`
+      : `<div class="notice">${dueno?`${esc(eduCorto(e))} todavía no tiene alumnos asignados.`:'Todavía no tienes alumnos asignados. La dirección los asigna desde el sistema.'}</div>`}
+    </section>
+    <section class="sec"><div class="sec-h"><h2>Historial de pagos</h2></div>
+      ${fechas.length ? `<div class="list-card">${fechas.map(f=>{ const del = evs.filter(v=>v.fecha===f); const tot = del.reduce((s,v)=>s+v.items.filter(it=>String(it.ed)===String(sel)&&vigente(v,it)).reduce((x,it)=>x+it.monto,0),0); return `
+        <div class="agenda-day">${cap(fLarga(f))}<span>${soles(tot)}</span></div>
+        ${del.map(v=>{ const its = v.items.filter(it=>String(it.ed)===String(sel)); return `<div class="pe-ev"><b>${esc(alNom(v.alumnoId))}</b><span>${its.map(it=>vigente(v,it)?`Módulo ${it.m} · ${soles(it.monto)}`:`<s>Módulo ${it.m} · ${soles(it.monto)}</s> anulado`).join(' · ')}${v.medio?' · '+esc(v.medio):''}</span></div>`; }).join('')}`; }).join('')}</div>`
+      : `<p class="muted small">Todavía no hay pagos registrados${dueno?' para este educador':''}.</p>`}
+    </section>`;
+}
+
 /* ---------- Equipo (dueño) ---------- */
 function vEquipo(){
   const eds = S.data.educadores;
   return `<div class="page-title"><div><p class="kicker">Accesos</p><h1>Equipo</h1><p>Cada educador entra con su propio PIN y <b style="color:var(--text)">solo ve sus turnos</b>: alumnos, módulos y asistencia. Si dos educadores comparten un turno, cada uno ve primero <b style="color:var(--text)">sus alumnos asignados</b>. No ve pagos ni otros turnos.</p></div></div>
-    <button class="btn btn-gold btn-block" data-act="nuevoEdu">+ Agregar educador</button>
+    <div class="btn-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn btn-gold" data-act="nuevoEdu">+ Agregar educador</button>
+      <button class="btn btn-line" data-act="pagosEdu">💵 Pago a educadores</button></div>
     <div class="grid g2-lg" style="margin-top:14px">${eds.length? eds.map(e=>{ const ts=String(e.turnos).split(',').filter(Boolean); const on = e.activo!==false && e.activo!=='false'; return `
       <div class="card edu-card" style="${on?'':'opacity:.55'}">
         <div class="row"><span class="av" style="--mc:var(--gold)">${esc(ini(e.nombre))}</span>
           <div style="flex:1;min-width:0"><b style="display:block">${esc(e.nombre)}</b><span class="small muted">${on?'Con acceso':'Acceso desactivado'}${e.celular?' · '+esc(e.celular):''}</span></div></div>
         <div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">${ts.map(id=>`<span class="badge" style="background:${TMAP[id].color}22;color:${TMAP[id].color}">${TMAP[id].ic} ${esc(tNombre(id))}</span>`).join('')}</div>
         ${(()=>{ const mis = activos(S.data.alumnos).filter(a=>eduIdDe(a)===String(e.id)); const porT = ts.map(id=>({id, n: mis.filter(a=>a.turno===id).length})).filter(x=>x.n);
-          return `<div class="edu-cuenta"><b class="num">${mis.length}</b><span>alumno${mis.length===1?'':'s'} asignado${mis.length===1?'':'s'}${porT.length>1?' · '+porT.map(x=>`${TMAP[x.id].ic} ${x.n}`).join(' · '):''}</span>${mis.length?`<button class="link" data-act="verAlumnosEdu" data-id="${esc(e.id)}">Ver ›</button>`:''}</div>`; })()}
+          return `<div class="edu-cuenta"><b class="num">${mis.length}</b><span>alumno${mis.length===1?'':'s'} asignado${mis.length===1?'':'s'}${porT.length>1?' · '+porT.map(x=>`${TMAP[x.id].ic} ${x.n}`).join(' · '):''}</span>${mis.length?`<button class="link" data-act="verAlumnosEdu" data-id="${esc(e.id)}">Ver ›</button>`:''}</div>
+          ${(()=>{ const r = resumenPagoEd(e.id); return (mis.length||r.nPag) ? `<button class="edu-pago" data-act="pagosEdu" data-e="${esc(e.id)}"><span>💵 ${r.pend.length?`Por pagar <b style="color:#f5c869">${soles(r.porPagar)}</b> · ${r.pend.length} módulo${r.pend.length===1?'':'s'}`:'<b style="color:var(--ok)">Al día</b> con sus pagos'}</span><span class="dim">›</span></button>` : ''; })()}`; })()}
         <div class="row"><span class="small muted">PIN</span><span class="pinbox num">${S.verPin[e.id]?esc(e.pin):'••••'}</span><button class="btn btn-ghost btn-sm" data-act="verPin" data-id="${e.id}">${S.verPin[e.id]?'Ocultar':'Ver'}</button></div>
         <div class="btn-row">
           ${on?`<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(e.celular, `Hola ${e.nombre.split(' ')[0]}, este es tu acceso al sistema de la Escuela Callao For Men.\n\n👉 ${appUrl()}\n🔑 Tu PIN: ${e.pin}\n\nAhí verás tu turno (${ts.map(tNombre).join(', ')}), tus alumnos por módulo y podrás tomar asistencia. No compartas tu PIN.`)}">Enviar acceso</a>`:''}
@@ -1903,7 +2079,7 @@ function htmlAcceso(a){
 function hojaPerfil(id){
   const a = S.data.alumnos.find(x=>x.id===id); if(!a) return;
   const m = MOD(a.modulo), s = statsAsis(a.id), t = TMAP[a.turno];
-  const notas = S.data.notas.filter(n=>n.alumnoId===a.id && !esNotaEdu(n)).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+  const notas = S.data.notas.filter(n=>n.alumnoId===a.id && !esNotaSistema(n)).sort((x,y)=>y.fecha.localeCompare(x.fecha));
   const ed = eduDe(a), edOk = ed && ed.existe, hist = historialEdu(a).slice().reverse();
   const p = esDueno() ? estadoPago(a) : null;
   const semanas = Math.max(0, Math.floor(dEntre(a.fechaInicio, hoy())/7));
@@ -1929,6 +2105,7 @@ function hojaPerfil(id){
       ${edOk?`<div class="edu-now"><span class="av" style="--mc:var(--gold)">${esc(ini(ed.nombre))}</span><div style="flex:1;min-width:0"><b>${esc(ed.nombre)}</b><span class="small muted">${hist[0]?.fecha?'Con este educador desde el '+fCorta(hist[0].fecha):''}${!ed.activo?' · <span style="color:#f5c869">acceso desactivado</span>':''}${!String((S.data.educadores.find(x=>String(x.id)===ed.id)||{}).turnos||'').split(',').includes(a.turno)?' · <span style="color:#f5c869">⚠️ no tiene este turno, no lo verá en su panel</span>':''}</span></div></div>`
         :`<p class="small muted" style="margin:0">${ed&&!ed.existe?`Estaba con <b>${esc(ed.nombre)}</b>, que ya no está en el equipo. `:''}Todavía no tiene un educador asignado.</p>`}
       <button class="btn btn-line btn-sm" style="margin-top:12px" data-act="eduAlumno" data-id="${a.id}">${edOk?'Cambiar de educador':'Asignar educador'}</button>
+      <div class="pe-perfil"><div class="small muted" style="margin:14px 0 6px">💵 Pago al educador por módulo ${pendientesAl(a).length?`· <b style="color:#f5c869">${pendientesAl(a).length} por pagar</b>`:''}</div>${trackPago(a, eduIdDe(a))}</div>
       ${hist.length>1?`<details class="temas" style="margin-top:10px"><summary>Historial de educadores ›</summary><ul>${hist.map((h,i)=>`<li>${h.fecha?fCorta(h.fecha):''} · ${h.id?esc(eduInfo(h.id,h.nombre).nombre):'Sin asignar'}${i===0?' (actual)':''}</li>`).join('')}</ul></details>`:''}
     </div>`:''}
 
@@ -2119,6 +2296,93 @@ async function guardarReparto(){
   }
 }
 
+/* Pagar un módulo (o varios) de un alumno a su educador */
+function hojaPeCelda(alId, m){
+  const a = S.data.alumnos.find(x=>x.id===alId); if(!a) return;
+  const e = estMod(a, m), T = tarifaEdu();
+  if(e.st==='pag'){
+    const ed = eduInfo(e.pago.ed);
+    abrirHoja(`${hHead(`Módulo ${m} · pagado ✓`, esc(a.nombre))}
+      <div class="card"><div class="kv-list">
+        <div><span>Educador</span><b>${esc(ed?ed.nombre:'—')}</b></div>
+        <div><span>Monto</span><b>${soles(e.pago.monto)}</b></div>
+        <div><span>Fecha de pago</span><b>${fCorta(e.pago.fecha)}</b></div>
+        ${e.pago.medio?`<div><span>Medio</span><b>${esc(e.pago.medio)}</b></div>`:''}
+        <div><span>Módulo empezó</span><b>${fCorta(inicioModulo(a,m))}</b></div></div></div>
+      <button class="btn btn-bad btn-block" style="margin-top:14px" data-act="peAnular" data-id="${a.id}" data-m="${m}">Anular este pago</button>
+      <p class="small dim" style="margin:8px 0 0">Úsalo solo si lo marcaste por error. Queda registrado en el historial.</p>`);
+    return;
+  }
+  const otros = pendientesAl(a).filter(x=>x!==m), edDef = eduIdDe(a);
+  abrirHoja(`${hHead(`Pagar módulo ${m} al educador`, esc(a.nombre)+' · '+esc(tNombre(a.turno)))}
+    <form id="peForm" data-id="${a.id}">
+      ${e.st==='fut'?`<div class="notice warn" style="margin-bottom:12px">${a.estado==='Retirado'?'Este alumno está retirado.':`${esc(a.nombre.split(' ')[0])} todavía no llega al módulo ${m}.`} Puedes registrar el pago igual si ya lo hiciste.</div>`:''}
+      <div class="field"><span class="lbl">Módulos que pagas</span><div class="opt-grid">
+        ${[m, ...otros].sort((x,y)=>x-y).map(k=>`<label class="opt"><input type="checkbox" name="peMod" value="${k}" ${k===m?'checked':''}><span><b>Módulo ${k}</b><small>Empezó ${fCorta(inicioModulo(a,k))}</small></span></label>`).join('')}</div>
+        ${otros.length?`<span class="small dim">También tiene pendiente${otros.length>1?'s':''} el módulo ${otros.join(', ')}: márcalo${otros.length>1?'s':''} si los pagas juntos.</span>`:''}</div>
+      <div class="field"><span class="lbl">Educador al que le pagas</span><div class="opt-grid edu-pick">${optsEdu(a.turno, edDef, 'peEd').replace(/<label class="opt"><input type="radio" name="peEd" value="" [^]*?<\/label>$/,'')}</div></div>
+      ${camposPago(T)}
+      <button class="btn btn-gold btn-block" type="submit" id="peGuardar">Registrar pago</button>
+    </form>`);
+  totalPe();
+}
+function camposPago(T){
+  return `<div class="grid g2"><div class="field"><label for="peMonto">Monto por módulo (S/)</label><input id="peMonto" type="number" inputmode="decimal" min="1" step="0.5" value="${T}" required></div>
+      <div class="field"><label for="peFecha">Fecha de pago</label><input id="peFecha" type="date" value="${hoy()}" max="${hoy()}"></div></div>
+    <div class="field"><span class="lbl">Medio de pago</span><div class="opt-grid">${MEDIOS.map(k=>`<label class="opt"><input type="radio" name="peMed" value="${k}" ${k==='Yape'?'checked':''}><span>${k}</span></label>`).join('')}</div></div>
+    <div class="card pe-total"><span class="small muted">Total a pagar</span><b id="peTotal" class="num"></b></div>`;
+}
+function totalPe(){
+  const t = $('#peTotal'); if(!t) return;
+  const n = $$('#sheet input[name=peMod]:checked, #sheet input[name=peItem]:checked').length, mo = Number($('#peMonto')?.value)||0;
+  t.textContent = `${soles(n*mo)} · ${n} módulo${n===1?'':'s'}`;
+  const b = $('#peGuardar'); if(b && !b.dataset.busy) b.textContent = n ? `Registrar pago de ${soles(n*mo)}` : 'Marca al menos un módulo';
+}
+/* Pagar de una vez todo lo pendiente de un educador */
+function hojaPagarTodo(edId){
+  const e = eduInfo(edId); if(!e) return;
+  const pend = pendientesDe(edId), T = tarifaEdu();
+  if(!pend.length){ toast('No tiene pagos pendientes'); return; }
+  const porAl = []; pend.forEach(({a,m})=>{ let g = porAl.find(x=>x.a.id===a.id); if(!g) porAl.push(g={a,ms:[]}); g.ms.push(m); });
+  abrirHoja(`${hHead('Registrar pago', '🎓 '+esc(e.nombre))}
+    <form id="peTodoForm" data-e="${esc(edId)}">
+      <p class="small muted" style="margin:0 0 10px">Están marcados todos los módulos pendientes. Desmarca los que todavía no le pagas.</p>
+      <div class="list-card" style="margin-bottom:14px">${porAl.map(({a,ms})=>`<div class="pe-chk"><b>${esc(a.nombre)}</b><div class="pe-chk-ms">${ms.map(m=>`<label><input type="checkbox" name="peItem" value="${a.id}|${m}" checked><span>Módulo ${m}</span></label>`).join('')}</div></div>`).join('')}</div>
+      ${camposPago(T)}
+      <button class="btn btn-gold btn-block" type="submit" id="peGuardar">Registrar pago</button>
+    </form>`);
+  totalPe();
+}
+async function guardarPagosEdu(grupos, edId){
+  /* grupos: [{alumnoId, mods:[...]}] · una nota por alumno */
+  const monto = Number($('#peMonto').value), fecha = $('#peFecha').value || hoy(), medio = $('#sheet input[name=peMed]:checked')?.value || '';
+  if(!(monto>0)){ toast('Escribe el monto por módulo', true); return false; }
+  if(!grupos.length){ toast('Marca al menos un módulo', true); return false; }
+  if(ocupado) return false; ocupado = true;
+  const b = $('#peGuardar'); b.disabled = true; b.dataset.busy = '1';
+  let hechos = 0;
+  try{
+    for(const g of grupos){
+      b.textContent = grupos.length>1 ? `Guardando ${hechos+1} de ${grupos.length}…` : 'Guardando…';
+      S.data = await API.call('agregarNota', { alumnoId:g.alumnoId, texto: textoPago(edId, g.mods, monto, medio, fecha) });
+      hechos++;
+    }
+    return { monto, medio, fecha };
+  }catch(e){
+    toast(`${hechos?`Se guardaron ${hechos} de ${grupos.length}. `:''}${e.message}`, true); return false;
+  }finally{ ocupado = false; if(b.isConnected){ b.disabled = false; delete b.dataset.busy; } render(); }
+}
+function hojaPagoListo(edId, grupos, r){
+  const e = S.data.educadores.find(x=>String(x.id)===String(edId)), n = grupos.reduce((s,g)=>s+g.mods.length,0), tot = n*r.monto;
+  const lineas = grupos.map(g=>`• ${(S.data.alumnos.find(a=>a.id===g.alumnoId)||{}).nombre} – Módulo${g.mods.length>1?'s':''} ${g.mods.join(', ')}`).join('\n');
+  const msg = `Hola ${String(e?.nombre||'').split(' ')[0]} 👋 Te pagué ${soles(tot)}${r.medio?' por '+r.medio:''} por tus alumnos de la Escuela Callao For Men:\n\n${lineas}\n\nLo puedes ver en tu panel, en *Mis pagos*:\n👉 ${appUrl()}`;
+  abrirHoja(`${hHead('Pago registrado ✓')}
+    <div class="ok-empty" style="text-align:left"><b style="display:block;font-size:22px;font-family:var(--display)">${soles(tot)}</b>${n} módulo${n===1?'':'s'} · ${esc(e?e.nombre:'')}${r.medio?' · '+esc(r.medio):''}</div>
+    <pre class="pe-msg">${esc(msg)}</pre>
+    ${e?.celular?`<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${waLink(e.celular, msg)}">Enviarle el resumen por WhatsApp</a>`:'<p class="small dim">Agrega su celular en Equipo para mandarle el resumen por WhatsApp.</p>'}
+    <button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="cerrar">Listo</button>`);
+}
+
 /* =================== ACCIONES =================== */
 let ocupado = false;
 async function ejecutar(accion, datos, msg){
@@ -2234,13 +2498,29 @@ sheet.addEventListener('submit', async e=>{
     if(await asignarEdu(a.id, v, e ? `${a.nombre.split(' ')[0]} ahora estudia con ${e.nombre} 🎓` : 'Educador quitado')){ hojaPerfil(a.id); render(); }
   }
   if(f.id==='repForm') guardarReparto();
+  if(f.id==='peForm'){
+    const a = S.data.alumnos.find(x=>x.id===f.dataset.id); if(!a) return;
+    const mods = $$('input[name=peMod]:checked', f).map(x=>Number(x.value)), ed = f.querySelector('input[name=peEd]:checked')?.value;
+    if(!ed){ toast('Elige al educador al que le pagas', true); return; }
+    const grupos = mods.length ? [{ alumnoId:a.id, mods }] : [];
+    const r = await guardarPagosEdu(grupos, ed);
+    if(r){ toast('Pago al educador registrado 💵'); hojaPagoListo(ed, grupos, r); }
+  }
+  if(f.id==='tarifaForm'){ const v = Number($('#tfMonto').value); if(!(v>0)){ toast('Escribe un monto válido', true); return; } lsSet(TARIFA_KEY, v); cerrarHoja(); render(); toast(`Listo: ${soles(v)} por alumno por módulo`); }
+  if(f.id==='peTodoForm'){
+    const ed = f.dataset.e, grupos = [];
+    $$('input[name=peItem]:checked', f).forEach(x=>{ const [al,m] = x.value.split('|'); let g = grupos.find(y=>y.alumnoId===al); if(!g) grupos.push(g={alumnoId:al, mods:[]}); g.mods.push(Number(m)); });
+    const r = await guardarPagosEdu(grupos, ed);
+    if(r){ toast('Pago al educador registrado 💵'); hojaPagoListo(ed, grupos, r); }
+  }
   if(f.id==='notaForm'){
     const tx = $('#notaTx').value.trim(); if(!tx){ toast('Escribe la observación', true); return; }
     if(await ejecutar('agregarNota', { alumnoId:f.dataset.id, texto:tx }, 'Observación guardada')){ hojaPerfil(f.dataset.id); render(); }
   }
 });
 sheet.addEventListener('input', e=>{ if(e.target.id==='prMens'||e.target.id==='prMat') precioTotal(); });
-sheet.addEventListener('change', e=>{ if(e.target.name && e.target.name.indexOf('rep_')===0) contarReparto(); });
+sheet.addEventListener('change', e=>{ if(e.target.name && e.target.name.indexOf('rep_')===0) contarReparto(); if(e.target.name==='peMod'||e.target.name==='peItem') totalPe(); });
+sheet.addEventListener('input', e=>{ if(e.target.id==='peMonto') totalPe(); });
 sheet.addEventListener('change', e=>{
   if(e.target.name==='pCon' || e.target.id==='pAl'){
     const a = S.data.alumnos.find(x=>x.id===$('#pAl').value);
@@ -2287,6 +2567,19 @@ document.addEventListener('click', async e=>{
     case 'fEduAl': S.filtroEdu=b.dataset.e; render(); break;
     case 'verAlumnosEdu': S.vista='alumnos'; S.filtroEdu=id; S.filtroTurno='todos'; S.filtroModulo=0; S.buscar=''; window.scrollTo(0,0); render(); break;
     case 'eduAlumno': hojaEduAlumno(id); break;
+    case 'peEd': S.pagoEd = b.dataset.e; render(); break;
+    case 'pagosEdu': S.vista = 'pagosEdu'; if(b.dataset.e) S.pagoEd = b.dataset.e; window.scrollTo(0,0); render(); break;
+    case 'peCelda': hojaPeCelda(id, Number(b.dataset.m)); break;
+    case 'pagarTodo': hojaPagarTodo(b.dataset.e); break;
+    case 'peTarifa': abrirHoja(`${hHead('Pago por alumno', 'Lo que le pagas al educador por cada módulo')}
+      <form id="tarifaForm"><div class="field"><label for="tfMonto">Monto por alumno por módulo (S/)</label><input id="tfMonto" type="number" inputmode="decimal" min="1" step="0.5" value="${tarifaEdu()}" required></div>
+      <p class="small dim" style="margin:0 0 14px">Se usa para calcular lo que tienes por pagar y como monto sugerido. Los pagos que ya registraste no cambian. Se guarda en este celular.</p>
+      <button class="btn btn-gold btn-block" type="submit">Guardar</button></form>`); break;
+    case 'peAnular': {
+      const a = S.data.alumnos.find(x=>x.id===id), m = Number(b.dataset.m); if(!a) break;
+      if(!confirmar(`¿Anular el pago al educador del módulo ${m} de ${a.nombre}?`)) break;
+      if(await ejecutar('agregarNota', { alumnoId:id, texto:`↩️ Pago al educador anulado: Módulo ${m} [pe-:${m}]` }, 'Pago anulado')){ cerrarHoja(); render(); }
+      break; }
     case 'repartir': hojaRepartir(b.dataset.t); break;
     case 'repTodos': $$('#repForm .rep-row', sheet).forEach(r=>{ const i = r.querySelector(`input[value="${CSS.escape(b.dataset.e)}"]`); if(i) i.checked = true; }); contarReparto(); break;
     case 'perfil': hojaPerfil(id); break;
