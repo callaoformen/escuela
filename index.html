@@ -280,6 +280,9 @@ section{padding:64px 0}
 .vwrap video{width:100%;aspect-ratio:9/12;object-fit:cover}
 .play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:0;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(11,10,8,.1),rgba(11,10,8,.65));font:inherit}
 .play.hide{display:none}
+.demo-play{z-index:4;border-radius:inherit}
+.demo-play[hidden]{display:none}
+.demo-play-t{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:15px;background:rgba(11,10,8,.72);border:1px solid rgba(227,167,47,.5);padding:6px 14px;border-radius:999px}
 .pbtn{width:78px;height:78px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(227,167,47,.6)}
 .pbtn svg{width:34px;height:34px;margin-left:4px}
 .plabel{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:18px;background:rgba(11,10,8,.75);padding:6px 16px;border-radius:999px;border:1px solid var(--gold)}
@@ -682,7 +685,8 @@ summary{min-height:50px;font-size:16px}
     </div>
     <figure class="demo">
       <div class="phone">
-        <video id="demo" data-src="vid/corte_paso_a_paso_v2.mp4" poster="vid/corte_paso_a_paso.webp" muted loop playsinline preload="none" aria-label="Video de un corte paso a paso"></video>
+        <video id="demo" data-src="vid/corte_paso_a_paso_v2.mp4" poster="vid/corte_paso_a_paso.webp" muted autoplay loop playsinline webkit-playsinline disablepictureinpicture preload="none" aria-label="Video de un corte paso a paso"></video>
+        <button class="play demo-play" type="button" hidden aria-label="Ver el video del corte paso a paso"><span class="pbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:34px;height:34px;margin-left:4px"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg></span><span class="demo-play-t">Toca para ver el corte</span></button>
         <div class="step-bar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
         <div class="step-tag" aria-live="polite"><span class="step-n" id="stepN">Paso 1</span><span class="step-t" id="stepT">Degradado con máquina</span></div>
       </div>
@@ -1261,7 +1265,18 @@ summary{min-height:50px;font-size:16px}
 /* Velocidad: el video de portada baja cuando la página ya se ve; los posters de abajo, al acercarse */
 (function(){
   var v=document.getElementById('demo');
-  function arrancar(){ if(!v||v.src) return; v.src=v.dataset.src; v.preload='auto'; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  /* iPhone en modo ahorro de batería y algunos navegadores dentro de apps (WhatsApp, Instagram) no dejan que el video arranque solo:
+     si no arranca, se muestra un botón de play, y el primer toque en la página también lo intenta. */
+  var btn=v&&v.parentNode.querySelector('.demo-play');
+  function ocultar(){ if(btn) btn.hidden=true; }
+  function mostrar(){ if(btn && v.paused) btn.hidden=false; }
+  function intentar(){ if(!v) return; v.muted=true; v.defaultMuted=true; if(!v.src){ v.src=v.dataset.src; v.preload='auto'; }
+    var p; try{ p=v.play(); }catch(e){ mostrar(); return; } if(p&&p.then) p.then(ocultar,mostrar); }
+  function arrancar(){ if(!v||v.src) return; intentar(); setTimeout(mostrar,2500); }
+  if(v){ v.addEventListener('playing',ocultar);
+    if(btn) btn.addEventListener('click',function(e){ e.preventDefault(); intentar(); });
+    var gesto=function(){ document.removeEventListener('touchend',gesto,true); document.removeEventListener('click',gesto,true); if(v.paused) intentar(); };
+    document.addEventListener('touchend',gesto,true); document.addEventListener('click',gesto,true); }
   if(document.readyState==='complete') setTimeout(arrancar,300); else window.addEventListener('load',function(){ setTimeout(arrancar,300); });
   var ps=document.querySelectorAll('video[data-poster]');
   if('IntersectionObserver' in window){
