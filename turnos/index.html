@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Turnos que se abren · Escuela de Barbería en Piura · Callao For Men</title>
-<meta name="description" content="Elige tu turno en la Escuela de Barbería Callao For Men (Piura): sábados y domingos desde el 26 de diciembre, Domingo Full Day desde el 27 de diciembre y lunes y miércoles desde el 28 de diciembre.">
+<meta name="description" content="Elige tu turno en la Escuela de Barbería Callao For Men (Piura): lunes y miércoles desde el 6 de enero, martes y jueves desde el 7 de enero, sábados y domingos desde el 9 de enero y Domingo Full Day desde el 10 de enero.">
 <meta property="og:title" content="📅 Turnos que se abren · Escuela de barbería en Piura · Callao For Men">
-<meta property="og:description" content="Escuela de barbería en Piura (Castilla). Sáb y Dom desde el 26 dic · Domingo Full Day desde el 27 dic · Lun y Mié (verano) desde el 28 dic. Separa tu vacante por WhatsApp.">
+<meta property="og:description" content="Escuela de barbería en Piura (Castilla). Lun y Mié desde el 6 ene · Mar y Jue desde el 7 ene · Sáb y Dom desde el 9 ene · Domingo Full Day desde el 10 ene. Separa tu vacante por WhatsApp.">
 <meta property="og:image" content="https://callaoformen.github.io/escuela/img/og.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0a08">
@@ -75,6 +75,9 @@ h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:1.08;ma
 .tc-ini{display:block;font-size:13px;color:var(--gold-soft);font-weight:600}
 .tcard h3{margin:2px 0 2px;font-size:22px}
 .tc-hora{display:block;font-size:15px;color:var(--text)}
+.tc-clases{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:rgba(227,167,47,.12);border:1px solid rgba(227,167,47,.45);border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.35;color:var(--text)}
+.tc-clases b{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-size:15px;color:var(--gold-soft)}
+.tc-clases span{color:var(--muted)}
 .tc-ideal{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px}
 .tc-tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.07);color:var(--muted)}
@@ -106,7 +109,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
 .flot-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 18px 2px;max-width:860px;margin:0 auto;scroll-snap-type:x mandatory}
 .flot-row::-webkit-scrollbar{display:none}
 .fbtn{flex:0 0 auto;scroll-snap-align:start;display:flex;align-items:center;gap:10px;background:var(--wa);color:#06230f;text-decoration:none;border-radius:16px;padding:9px 14px 9px 12px;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:fin .4s ease both}
-.fbtn:nth-child(2){animation-delay:.08s}.fbtn:nth-child(3){animation-delay:.16s}.fbtn:nth-child(4){animation-delay:.24s}
+.fbtn:nth-child(2){animation-delay:.08s}.fbtn:nth-child(3){animation-delay:.16s}.fbtn:nth-child(4){animation-delay:.24s}.fbtn:nth-child(5){animation-delay:.32s}.fbtn:nth-child(6){animation-delay:.4s}
 .fbtn svg{width:22px;height:22px;flex:0 0 auto}
 .fbtn b{display:block;font-family:var(--display);text-transform:uppercase;font-size:15px;line-height:1.1;letter-spacing:.02em}
 .fbtn small{display:block;font-size:12px;font-weight:700;opacity:.8}
@@ -186,14 +189,24 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:30px 0 0}
 /* ======= TURNOS (para cambiar fechas o agregar turnos, edita esta lista) =======
    exp: true = también lo pueden elegir quienes ya tienen experiencia */
 var TURNOS = [
-  { id:'sd',  inicio:'2026-12-26', grupo:'Fin de semana', ic:'☀️', nombre:'Sábados y domingos', dias:'Sábado y domingo', hora:'10:00 a. m. – 1:00 p. m.', corto:'Sáb y Dom', exp:true,
-    ideal:'Ideal si trabajas o estudias de lunes a viernes.', tag:'TURNO SÁBADOS Y DOMINGOS - INICIA 26 DIC', texto:'el turno sábados y domingos de 10 a. m. a 1 p. m. que inicia el sábado 26 de diciembre' },
-  { id:'dfd', inicio:'2026-12-27', grupo:'Fin de semana', ic:'⭐', nombre:'Domingo Full Day', dias:'Solo domingos', hora:'10:00 a. m. – 4:00 p. m.', corto:'Domingos', exp:true,
-    ideal:'Ideal si solo tienes un día libre a la semana.', tag:'TURNO DOMINGO FULL DAY - INICIA 27 DIC', texto:'el turno Domingo Full Day (domingos de 10 a. m. a 4 p. m.) que inicia el domingo 27 de diciembre' },
-  { id:'lmm', inicio:'2026-12-28', grupo:'Interdiario · Verano', ic:'🌞', nombre:'Lunes y miércoles', dias:'Mañana', hora:'10:00 a. m. – 1:00 p. m.', corto:'Lun y Mié mañana', exp:false,
-    ideal:'Ideal para estas vacaciones si tienes las mañanas libres.', tag:'TURNO LUNES Y MIÉRCOLES MAÑANA - INICIA 28 DIC', texto:'el turno de verano lunes y miércoles de 10 a. m. a 1 p. m. que inicia el lunes 28 de diciembre' },
-  { id:'lmt', inicio:'2026-12-28', grupo:'Interdiario · Verano', ic:'🌇', nombre:'Lunes y miércoles', dias:'Tarde', hora:'3:00 – 6:00 p. m.', corto:'Lun y Mié tarde', exp:false,
-    ideal:'Ideal para estas vacaciones si tienes las tardes libres.', tag:'TURNO LUNES Y MIÉRCOLES TARDE - INICIA 28 DIC', texto:'el turno de verano lunes y miércoles de 3 p. m. a 6 p. m. que inicia el lunes 28 de diciembre' }
+  { id:'lmm', inicio:'2027-01-06', grupo:'Interdiario · Verano', ic:'🌞', nombre:'Lunes y miércoles', dias:'Mañana', hora:'10:00 a. m. – 1:00 p. m.', corto:'Lun y Mié mañana', exp:false,
+    clases:'2 clases por semana', clasesDet:'Lunes y miércoles · 3 horas cada clase',
+    ideal:'Ideal para estas vacaciones si tienes las mañanas libres.', tag:'TURNO LUNES Y MIÉRCOLES MAÑANA - INICIA 6 ENE', texto:'el turno lunes y miércoles de 10 a. m. a 1 p. m. que inicia el miércoles 6 de enero' },
+  { id:'lmt', inicio:'2027-01-06', grupo:'Interdiario · Verano', ic:'🌇', nombre:'Lunes y miércoles', dias:'Tarde', hora:'3:00 – 6:00 p. m.', corto:'Lun y Mié tarde', exp:false,
+    clases:'2 clases por semana', clasesDet:'Lunes y miércoles · 3 horas cada clase',
+    ideal:'Ideal para estas vacaciones si tienes las tardes libres.', tag:'TURNO LUNES Y MIÉRCOLES TARDE - INICIA 6 ENE', texto:'el turno lunes y miércoles de 3 p. m. a 6 p. m. que inicia el miércoles 6 de enero' },
+  { id:'mjm', inicio:'2027-01-07', grupo:'Interdiario · Verano', ic:'🌤️', nombre:'Martes y jueves', dias:'Mañana', hora:'10:00 a. m. – 1:00 p. m.', corto:'Mar y Jue mañana', exp:false,
+    clases:'2 clases por semana', clasesDet:'Martes y jueves · 3 horas cada clase',
+    ideal:'Ideal si tienes libres las mañanas de martes y jueves.', tag:'TURNO MARTES Y JUEVES MAÑANA - INICIA 7 ENE', texto:'el turno martes y jueves de 10 a. m. a 1 p. m. que inicia el jueves 7 de enero' },
+  { id:'mjt', inicio:'2027-01-07', grupo:'Interdiario · Verano', ic:'🌆', nombre:'Martes y jueves', dias:'Tarde', hora:'3:00 – 6:00 p. m.', corto:'Mar y Jue tarde', exp:false,
+    clases:'2 clases por semana', clasesDet:'Martes y jueves · 3 horas cada clase',
+    ideal:'Ideal si tienes libres las tardes de martes y jueves.', tag:'TURNO MARTES Y JUEVES TARDE - INICIA 7 ENE', texto:'el turno martes y jueves de 3 p. m. a 6 p. m. que inicia el jueves 7 de enero' },
+  { id:'sd',  inicio:'2027-01-09', grupo:'Fin de semana', ic:'☀️', nombre:'Sábados y domingos', dias:'Sábado y domingo', hora:'10:00 a. m. – 1:00 p. m.', corto:'Sáb y Dom', exp:true,
+    clases:'2 clases por semana', clasesDet:'Sábado y domingo · 3 horas cada clase',
+    ideal:'Ideal si trabajas o estudias de lunes a viernes.', tag:'TURNO SÁBADOS Y DOMINGOS - INICIA 9 ENE', texto:'el turno sábados y domingos de 10 a. m. a 1 p. m. que inicia el sábado 9 de enero' },
+  { id:'dfd', inicio:'2027-01-10', grupo:'Fin de semana', ic:'⭐', nombre:'Domingo Full Day', dias:'Solo domingos', hora:'10:00 a. m. – 4:00 p. m.', corto:'Domingo Full Day', exp:true,
+    clases:'6 horas de corrido', clasesDet:'6 horas de aprendizaje · 2 clases en un solo día',
+    ideal:'Ideal si solo tienes un día libre a la semana.', tag:'TURNO DOMINGO FULL DAY - INICIA 10 ENE', texto:'el turno Domingo Full Day (domingos de 10 a. m. a 4 p. m., 6 horas de corrido) que inicia el domingo 10 de enero' }
 ];
 var WA = '51936967506';
 var MESES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SET','OCT','NOV','DIC'];
@@ -232,6 +245,7 @@ function pintar(){
       '<div class="tc-fecha"><span class="tc-cal" aria-hidden="true"><small>'+MESES[d.getMonth()]+'</small><b>'+d.getDate()+'</b><em>'+DIAS[d.getDay()].slice(0,3)+'</em></span>'+
         '<span><span class="tc-ini">'+(curso?'Empezó el ':'Inicia el ')+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES_L[d.getMonth()]+'</span>'+
         '<h3>'+t.ic+' '+esc(t.nombre)+'</h3><span class="tc-hora">'+esc(t.dias)+' · '+esc(t.hora)+'</span></span></div>'+
+      '<div class="tc-clases">📚 <b>'+esc(t.clases)+'</b><span>'+esc(t.clasesDet)+'</span></div>'+
       '<div class="tc-ideal"><span>👉</span><span>'+esc(t.ideal)+'</span></div>'+
       '<div class="tc-tags"><span class="tag ok">Desde cero</span>'+(t.exp?'<span class="tag ok">Con experiencia</span>':'')+'<span class="tag">Certificado</span></div>'+
       '<a class="btn btn-wa tc-btn" href="'+link(t)+'" target="_blank" rel="noopener">'+WA_ICON+(curso?'Pregunta por el próximo grupo':'Quiero este turno')+'</a>'+
