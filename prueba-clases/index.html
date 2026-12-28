@@ -565,6 +565,16 @@ button.pe-c{cursor:pointer}
 .toca-lista li.ok span{color:var(--muted)}
 .toca-nota{font-size:12px;color:var(--muted);margin:10px 0 0}
 .toca-tag{color:var(--gold-soft);white-space:nowrap}
+.recup-tag{color:#ff9f43;white-space:nowrap}
+.toca-bar i.rec{background:#ff9f43}
+.toca-lista li.rec i{background:#ff9f43;border-color:#ff9f43;color:#2a1400;font-weight:700}
+.recup-box{margin-top:10px;border:1px solid rgba(255,159,67,.55);background:rgba(255,159,67,.12);border-radius:14px;padding:12px 14px;font-size:14px}
+.recup-box>b{color:#ffb36b}
+.recup-box ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.recup-box li{line-height:1.35}
+.recup-box li span{display:block;font-size:12px;color:var(--muted)}
+.recup-box p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cl-recup{color:#ff9f43;font-weight:600}
 </style>
 </head>
 <body>
@@ -889,7 +899,7 @@ function completarAsis(db){
     const ya = {}; db.asistencia.filter(r=>r.alumnoId===a.id).forEach(r=>ya[r.fecha]=r.estado);
     let f = a.fechaInicio, tot = 0;
     while(f < H){ if(hayClase(a.turno,f) && !ya[f]){ const e = (k++%9===4) ? 'F' : 'A'; db.asistencia.push({ id:'x'+k, fecha:f, turno:a.turno, alumnoId:a.id, estado:e, por:'Demo', ts:'' }); ya[f]=e; } f = addD(f,1); }
-    Object.keys(ya).forEach(x=>{ if((ya[x]==='A'||ya[x]==='T') && x>=a.fechaInicio) tot += a.turno==='DFD' ? 2 : 1; });
+    Object.keys(ya).forEach(x=>{ if((ya[x]==='A'||ya[x]==='T'||ya[x]==='F') && x>=a.fechaInicio) tot += a.turno==='DFD' ? 2 : 1; });
     const ing = parseInt(a.ingreso,10)>1 ? parseInt(a.ingreso,10) : 1;
     let m = Math.min(6, ing + Math.floor(tot/8)); if(i%5===2 && m>ing && tot%8<2) m--; a.modulo = m;
   });
@@ -1173,13 +1183,21 @@ function hojaConvalidar(id){
     </form>`);
 }
 function cuotasDe(a){ return Math.max(1, (Number(S.data.config.cuotas)||6) - (ingresoDe(a)-1)); }
-/* Cronograma de cuotas desde la fecha de inicio: cada pago de mensualidad cubre la cuota más antigua pendiente */
+/* Fecha desde la que se cuentan las cuotas: el día de inicio o, si pagó su 1.ª mensualidad después de esa fecha
+   (empezó más tarde), el día de ese primer pago. Así todo su cronograma se recorre solo. */
+const PAGO1_DESDE = '2026-12-28';  /* '' = para todos; o una fecha 'AAAA-MM-DD': solo si el 1.er pago es de esa fecha en adelante */
+function inicioPagos(a){
+  const ini = a.fechaInicio; if(!ini) return ini;
+  const p1 = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad' && p.fecha).map(p=>String(p.fecha)).sort()[0];
+  return p1 && p1 > ini && (!PAGO1_DESDE || p1 >= PAGO1_DESDE) ? p1 : ini;
+}
+/* Cronograma de cuotas desde inicioPagos: cada pago de mensualidad cubre la cuota más antigua pendiente */
 function cronograma(a){
   const c = S.data.config, N = cuotasDe(a), D = Number(c.dias)||28, mens = precioMens(a), H = hoy(), ing = ingresoDe(a);
   const pagos = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad').sort((x,y)=>x.fecha.localeCompare(y.fecha));
   let siguienteMarcada = false;
   return Array.from({length:N}, (_,i)=>{
-    const fecha = addD(a.fechaInicio, D*i), pago = pagos[i] || null, falta = dEntre(H, fecha);
+    const base = inicioPagos(a), fecha = addD(base, D*i), pago = pagos[i] || null, falta = dEntre(H, fecha);
     let st;
     if(pago) st = 'pagada';
     else if(falta < 0) st = 'vencida';
@@ -1194,9 +1212,9 @@ function estadoPago(a){
   const ps = S.data.pagos.filter(p=>p.alumnoId===a.id);
   const pagadas = ps.filter(p=>p.concepto==='Mensualidad').length;
   const matOk = matPrevia(a) || ps.some(p=>p.concepto==='Matrícula');
-  const dias = dEntre(a.fechaInicio, hoy());
+  const base = inicioPagos(a), dias = dEntre(base, hoy());
   const vencidas = dias<0 ? 0 : Math.min(N, Math.floor(dias/D)+1);
-  const proximo = pagadas>=N ? null : addD(a.fechaInicio, D*pagadas);
+  const proximo = pagadas>=N ? null : addD(base, D*pagadas);
   const faltan = proximo ? dEntre(hoy(), proximo) : null;
   const deuda = Math.max(0, vencidas-pagadas)*mens + (matOk?0:mat);
   let estado, cls;
@@ -1374,7 +1392,7 @@ function vTemario(){
 }
 function vMisPagos(){
   const a = yo(); if(!a) return '';
-  return `<div class="page-title"><div><p class="kicker">Tu cronograma</p><h1>Mis pagos</h1><p>Tus cuotas vencen cada ${Number(S.data.config.dias)||28} días desde que empezaste (${fCorta(a.fechaInicio)}).</p></div></div>
+  return `<div class="page-title"><div><p class="kicker">Tu cronograma</p><h1>Mis pagos</h1><p>Tus cuotas vencen cada ${Number(S.data.config.dias)||28} días desde ${inicioPagos(a)!==a.fechaInicio?'tu primera mensualidad':'que empezaste'} (${fCorta(inicioPagos(a))}).</p></div></div>
     ${htmlPagos(a, false)}`;
 }
 function vMisClases(){
@@ -1632,28 +1650,41 @@ function alumnosEnFecha(turno, f){ return alumnosDe(turno).filter(a=>!a.fechaIni
 function regsClase(turno, f){ return S.data.asistencia.filter(r=>r.turno===turno && r.fecha===f); }
 
 /* ===== Clase que le toca a cada alumno (la ven el educador y el director al tocar al alumno) =====
-   Se cuenta con la asistencia: cada día marcado como Asistió o Tarde desde que empezó es una clase hecha
-   (el Domingo Full Day son 6 horas, vale 2 clases). Faltó y Justificó no cuentan: si no vino, no avanza.
-   A ese total se le restan 8 clases por cada módulo que ya pasó dentro del sistema (los convalidados no cuentan).
+   Cada clase de su horario cuenta como dada si se marcó Asistió, Tarde o Faltó: si no vino, es responsabilidad del alumno
+   y el grupo sigue avanzando. Solo Justificó no cuenta (no avanza). El Domingo Full Day son 6 horas: vale 2 clases.
+   Cada falta queda como "clase por recuperar", aparte de la mensualidad. Cuando el alumno viene a recuperar en un día
+   fuera de su horario y se le marca Asistió o Tarde, se borra su falta más antigua.
+   A las clases dadas se les restan 8 por cada módulo que ya pasó dentro del sistema (los convalidados no cuentan).
    Le toca la siguiente clase de su módulo actual; con las 8 hechas, le toca pasar al módulo siguiente. */
-function sesionesHechas(a){
-  const dias = {};
-  S.data.asistencia.forEach(r=>{ if(r.alumnoId===a.id && (r.estado==='A'||r.estado==='T') && (!a.fechaInicio || r.fecha>=a.fechaInicio)) dias[r.fecha] = (r.turno==='DFD' ? 2 : 1); });
-  return Object.values(dias).reduce((x,y)=>x+y, 0);
+function seqClases(a){
+  const porMod = (window.MALLA && Number(window.MALLA.clasesPorModulo)) || 8, ing = ingresoDe(a);
+  const regs = {}; S.data.asistencia.forEach(r=>{ if(r.alumnoId===a.id && (!a.fechaInicio || r.fecha>=a.fechaInicio)) regs[r.fecha] = r; });
+  let g = 0, recup = 0; const faltas = [];
+  Object.keys(regs).sort().forEach(f=>{
+    const r = regs[f], e = r.estado, t = TMAP[r.turno] || TMAP[a.turno];
+    const enHorario = !t || t.wd.includes(pISO(f).getDay());
+    if(!enHorario){ if(e==='A' || e==='T') recup++; return; }      /* día fuera de su horario = recuperación */
+    if(e!=='A' && e!=='T' && e!=='F') return;                       /* justificada: no cuenta */
+    const u = (r.turno||a.turno)==='DFD' ? 2 : 1;
+    if(e==='F'){ const cl = []; for(let i=0;i<u;i++){ const x = g+i; cl.push({ mod: Math.min(6, ing + Math.floor(x/porMod)), n: x%porMod + 1 }); } faltas.push({ f, cl }); }
+    g += u;
+  });
+  return { total: g, porRecuperar: faltas.slice(recup), recuperadas: Math.min(recup, faltas.length) };
 }
 function claseToca(a){
   const porMod = (window.MALLA && Number(window.MALLA.clasesPorModulo)) || 8;
-  const mod = Math.min(6, Math.max(1, Number(a.modulo)||1));
-  const total = sesionesHechas(a), previas = porMod * Math.max(0, mod - ingresoDe(a));
+  const mod = Math.min(6, Math.max(1, Number(a.modulo)||1)), sq = seqClases(a);
+  const total = sq.total, previas = porMod * Math.max(0, mod - ingresoDe(a));
   const hechas = Math.max(0, Math.min(porMod, total - previas));
   const completo = hechas >= porMod, n = Math.min(porMod, hechas + 1);
   const doble = a.turno==='DFD' && !completo && n < porMod;   /* en el Full Day se dan 2 clases el mismo día */
-  return { mod, hechas, n, n2: doble ? n+1 : 0, completo, porMod, total, desfase: total < previas };
+  return { mod, hechas, n, n2: doble ? n+1 : 0, completo, porMod, total, desfase: total < previas, porRecuperar: sq.porRecuperar };
 }
 function tocaCorta(a){
   if(a.estado!=='Activo') return '';
   const k = claseToca(a);
-  return `<span class="toca-tag">📍 ${k.completo ? (k.mod<6 ? 'Listo para Mód. '+(k.mod+1) : 'Examen final') : k.n2 ? 'Clases '+k.n+' y '+k.n2 : 'Clase '+k.n}</span>`;
+  const pr = k.porRecuperar.reduce((x,f)=>x+f.cl.length,0);
+  return `<span class="toca-tag">📍 ${k.completo ? (k.mod<6 ? 'Listo para Mód. '+(k.mod+1) : 'Examen final') : k.n2 ? 'Clases '+k.n+' y '+k.n2 : 'Clase '+k.n}</span>${pr?` · <span class="recup-tag">🟠 ${pr} por recuperar</span>`:''}`;
 }
 function htmlClaseGuia(c, i, m, abierta){
   if(!c) return '';
@@ -1675,13 +1706,17 @@ function htmlToca(a){
   if(!m) return '';
   const prox = clasesAlumno(a).find(x=>x.fut || (x.f===hoy() && !x.reg));
   const cuando = !prox ? '' : prox.f===hoy() ? 'Hoy' : (a.fechaInicio>hoy() && prox.f===a.fechaInicio ? 'Empieza el ' : 'Próxima clase: ') + fDia(prox.f)+' '+fCorta(prox.f);
-  const barra = `<div class="toca-bar" aria-hidden="true">${m.clases.map((_,i)=>`<i class="${i<k.hechas?'ok':(!k.completo && (i===k.n-1 || i===k.n2-1))?'cur':''}"></i>`).join('')}</div>`;
+  const faltaMod = new Set(); k.porRecuperar.forEach(f=>f.cl.forEach(c=>{ if(c.mod===k.mod) faltaMod.add(c.n); }));
+  const barra = `<div class="toca-bar" aria-hidden="true">${m.clases.map((_,i)=>`<i class="${i<k.hechas?(faltaMod.has(i+1)?'rec':'ok'):(!k.completo && (i===k.n-1 || i===k.n2-1))?'cur':''}"></i>`).join('')}</div>`;
   const lista = `<details class="toca-lista"><summary>Las ${m.clases.length} clases del Módulo ${m.n} ›</summary><ol>${m.clases.map((c,i)=>{
-      const st = i<k.hechas ? 'ok' : (!k.completo && (i===k.n-1 || i===k.n2-1)) ? 'cur' : '';
-      return `<li class="${st}"><i>${st==='ok'?'✓':i+1}</i><span>${esc(c.t)}${st==='cur'?' · <b style="color:var(--gold)">le toca</b>':''}</span></li>`; }).join('')}</ol></details>`;
+      const st = i<k.hechas ? (faltaMod.has(i+1) ? 'rec' : 'ok') : (!k.completo && (i===k.n-1 || i===k.n2-1)) ? 'cur' : '';
+      return `<li class="${st}"><i>${st==='ok'?'✓':st==='rec'?'!':i+1}</i><span>${esc(c.t)}${st==='cur'?' · <b style="color:var(--gold)">le toca</b>':st==='rec'?' · <b class="recup-tag">faltó, por recuperar</b>':''}</span></li>`; }).join('')}</ol></details>`;
   const sinMarcar = clasesAlumno(a).filter(x=>!x.fut && !x.reg && x.f<hoy()).length;
   const aviso = sinMarcar ? `<div class="notice warn" style="margin-top:10px">⚠️ Tiene ${sinMarcar} clase${sinMarcar>1?'s':''} sin marcar. Márcala${sinMarcar>1?'s':''} abajo, en <b>Asistencia</b>, para que esta cuenta esté al día.</div>` : '';
-  const nota = aviso + `<p class="toca-nota">Lleva ${k.hechas} de ${k.porMod} clases de este módulo según su asistencia${a.turno==='DFD'?' (cada Domingo Full Day cuenta como 2 clases)':''}. Si falta, no avanza.${k.desfase?` Pasó al Módulo ${k.mod} con menos clases marcadas, por eso se cuenta desde la Clase 1.`:''}</p>`;
+  const recup = k.porRecuperar.length ? `<div class="recup-box"><b>🟠 Clase${k.porRecuperar.reduce((x,f)=>x+f.cl.length,0)>1?'s':''} por recuperar</b>
+      <ul>${k.porRecuperar.map(f=>`<li>${f.cl.map(c=>{ const mm = MALLA_MOD(c.mod), cc = mm && mm.clases[c.n-1]; return `Clase ${c.n} · Mód. ${c.mod}${cc?' — '+esc(cc.t):''}`; }).join('<br>')}<span>Faltó el ${fDia(f.f)} ${fCorta(f.f)}</span></li>`).join('')}</ul>
+      <p>Es una clase aparte, fuera de la mensualidad: coordínala con ${nom}. Cuando venga a recuperar, márcale <b>Asistió</b> ese día en Asistencia (aunque no sea su día de clase) y se quita de aquí.</p></div>` : '';
+  const nota = recup + aviso + `<p class="toca-nota">Lleva ${k.hechas} de ${k.porMod} clases dadas en este módulo. Cuentan Asistió, Tarde y Faltó; solo Justificó no cuenta${a.turno==='DFD'?'. Cada Domingo Full Day vale 2 clases':''}.${k.desfase?` Pasó al Módulo ${k.mod} con menos clases marcadas, por eso se cuenta desde la Clase 1.`:''}</p>`;
   if(k.completo){
     const sig = k.mod<6;
     return `<section class="toca" style="--mc:${m.color}"><h3>📍 Qué clase le toca</h3>
@@ -1889,7 +1924,7 @@ function vPagos(){
     <section class="sec"><div class="sec-h"><h2>🟡 Vencen pronto</h2><span class="badge b-warn">${pronto.length}</span></div>
       <div class="list-card">${pronto.length?pronto.map(fila).join(''):'<p class="muted" style="margin:0;padding:14px 0">Ningún pago vence en los próximos 3 días.</p>'}</div></section>
     <section class="sec"><div class="sec-h"><h2>📅 Próximos cobros</h2><span class="badge b-gold">${soles(totalProx)}</span></div>
-      <p class="small muted" style="margin:-6px 0 8px">Cuotas que vencen en los próximos 30 días, según la fecha de inicio de cada alumno.</p>
+      <p class="small muted" style="margin:-6px 0 8px">Cuotas que vencen en los próximos 30 días, desde la fecha de inicio de cada alumno (o desde su 1.ª mensualidad, si la pagó después).</p>
       <div class="list-card">${proximos.length ? dias.map(f=>{ const del = proximos.filter(x=>x.k.fecha===f), dd = dEntre(hoy(), f); return `
         <div class="agenda-day">${cap(fLarga(f))}<span>${dd===0?'Hoy':dd===1?'Mañana':`En ${dd} días`} · ${soles(del.reduce((x,{k})=>x+k.monto,0))}</span></div>
         ${del.map(({a,k})=>`<div class="st" style="--mc:${MOD(a.modulo).color}">
@@ -2127,11 +2162,12 @@ function descargarComprobante(){
 }
 
 /* Bloques del alumno: los usa el perfil (director/educador, editable) y la cuenta del alumno (solo lectura) */
+function porRecup(a){ return new Set(seqClases(a).porRecuperar.map(x=>x.f)); }
 function htmlClases(a, editable){ const cl = clasesAlumno(a), pasadas = cl.filter(k=>!k.fut), futuras = cl.filter(k=>k.fut).slice(0,2), sinMarcar = pasadas.filter(k=>!k.reg).length;
       const todas = S.verClases===a.id, mostrar = todas ? pasadas.slice().reverse() : pasadas.slice().reverse().slice(0,6);
       const fila = k => { const e = k.reg?.estado; return `<div class="cl-row ${k.fut?'fut':e||'sin'}">
           <span class="cl-n">${k.n}<small>clase</small></span>
-          <span class="cl-tx"><b>${cap(fDia(k.f))} ${fCorta(k.f)}</b><span>${k.fut?(k.f===futuras[0]?.f?'Próxima clase':'Después'):e?EST[e].t+(k.reg.por?' · '+esc(quien(k.reg.por)):''):'Sin marcar'}${k.extra?' · recuperación':''}</span></span>
+          <span class="cl-tx"><b>${cap(fDia(k.f))} ${fCorta(k.f)}</b><span>${k.fut?(k.f===futuras[0]?.f?'Próxima clase':'Después'):e?EST[e].t+(k.reg.por?' · '+esc(quien(k.reg.por)):''):'Sin marcar'}${k.extra?' · recuperación':''}${editable && e==='F' && k.reg && porRecup(a).has(k.f)?' · <span class="cl-recup">por recuperar</span>':''}</span></span>
           ${editable ? `<span class="cl-btns" role="group" aria-label="Asistencia del ${fCorta(k.f)}">${['A','T','F','J'].map(x=>`<button data-act="marcarUno" data-id="${a.id}" data-f="${k.f}" data-e="${x}" aria-pressed="${e===x}" aria-label="${EST[x].t}" title="${EST[x].t}" ${k.fut?'disabled':''}>${EST[x].ic}</button>`).join('')}</span>` : `<span class="badge ${k.fut?'':e==='A'?'b-ok':e==='T'?'b-warn':e==='F'?'b-bad':e==='J'?'b-info':'b-warn'}">${k.fut?(k.f===futuras[0]?.f?'Próxima':'Después'):e?EST[e].ic+' '+EST[e].t:'Sin marcar'}</span>`}
         </div>`; };
       return `<p class="crono-t" style="margin-top:14px">📅 ${editable?'Sus clases':'Tus clases'} desde que ${editable?'empezó':'empezaste'} (${fCorta(a.fechaInicio)})</p>
@@ -2269,7 +2305,7 @@ function hojaAlumno(id, turnoDef){
         <label class="switch"><span><b>Sí, estoy seguro</b></span><input type="checkbox" id="fIngOk"></label>
         <label class="switch"><span><b>Ya pagó su matrícula antes</b><br><span class="small muted">No se le cobrará matrícula</span></span><input type="checkbox" id="fMatPrev"></label>
       </div>`:''}
-      <div class="field"><label for="fIni">Fecha de inicio</label><input id="fIni" type="date" value="${esc(a?.fechaInicio||fechaNuevo(tSel)||hoy())}"${!a&&fechaNuevo(tSel)?` data-auto="${fechaNuevo(tSel)}"`:''}><span class="small dim">Desde esta fecha se cuentan las mensualidades cada 28 días.</span></div>
+      <div class="field"><label for="fIni">Fecha de inicio</label><input id="fIni" type="date" value="${esc(a?.fechaInicio||fechaNuevo(tSel)||hoy())}"${!a&&fechaNuevo(tSel)?` data-auto="${fechaNuevo(tSel)}"`:''}><span class="small dim">Desde esta fecha se cuentan las mensualidades cada 28 días. Si paga su 1.ª mensualidad después, el cronograma se corre solo a partir de ese pago.</span></div>
       <div class="field" style="margin-bottom:6px"><span class="lbl">Precio para este alumno</span>
         <div class="grid g2"><div><label for="fMens" class="small muted">Mensualidad (S/)</label><input id="fMens" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMens(a))}" style="width:100%;margin-top:4px"></div>
         <div><label for="fMatP" class="small muted">Matrícula (S/)</label><input id="fMatP" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMat(a))}" style="width:100%;margin-top:4px"></div></div>
