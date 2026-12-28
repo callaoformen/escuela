@@ -1135,7 +1135,7 @@ function hojaConvalidar(id){
 function cuotasDe(a){ return Math.max(1, (Number(S.data.config.cuotas)||6) - (ingresoDe(a)-1)); }
 /* Fecha desde la que se cuentan las cuotas: el día de inicio o, si pagó su 1.ª mensualidad después de esa fecha
    (empezó más tarde), el día de ese primer pago. Así todo su cronograma se recorre solo. */
-const PAGO1_DESDE = '';  /* '' = para todos; o una fecha 'AAAA-MM-DD': solo si el 1.er pago es de esa fecha en adelante */
+const PAGO1_DESDE = '2026-12-28';  /* '' = para todos; o una fecha 'AAAA-MM-DD': solo si el 1.er pago es de esa fecha en adelante */
 function inicioPagos(a){
   const ini = a.fechaInicio; if(!ini) return ini;
   const p1 = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad' && p.fecha).map(p=>String(p.fecha)).sort()[0];
