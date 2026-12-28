@@ -1133,13 +1133,21 @@ function hojaConvalidar(id){
     </form>`);
 }
 function cuotasDe(a){ return Math.max(1, (Number(S.data.config.cuotas)||6) - (ingresoDe(a)-1)); }
-/* Cronograma de cuotas desde la fecha de inicio: cada pago de mensualidad cubre la cuota más antigua pendiente */
+/* Fecha desde la que se cuentan las cuotas: el día de inicio o, si pagó su 1.ª mensualidad después de esa fecha
+   (empezó más tarde), el día de ese primer pago. Así todo su cronograma se recorre solo. */
+const PAGO1_DESDE = '';  /* '' = para todos; o una fecha 'AAAA-MM-DD': solo si el 1.er pago es de esa fecha en adelante */
+function inicioPagos(a){
+  const ini = a.fechaInicio; if(!ini) return ini;
+  const p1 = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad' && p.fecha).map(p=>String(p.fecha)).sort()[0];
+  return p1 && p1 > ini && (!PAGO1_DESDE || p1 >= PAGO1_DESDE) ? p1 : ini;
+}
+/* Cronograma de cuotas desde inicioPagos: cada pago de mensualidad cubre la cuota más antigua pendiente */
 function cronograma(a){
   const c = S.data.config, N = cuotasDe(a), D = Number(c.dias)||28, mens = precioMens(a), H = hoy(), ing = ingresoDe(a);
   const pagos = S.data.pagos.filter(p=>p.alumnoId===a.id && p.concepto==='Mensualidad').sort((x,y)=>x.fecha.localeCompare(y.fecha));
   let siguienteMarcada = false;
   return Array.from({length:N}, (_,i)=>{
-    const fecha = addD(a.fechaInicio, D*i), pago = pagos[i] || null, falta = dEntre(H, fecha);
+    const base = inicioPagos(a), fecha = addD(base, D*i), pago = pagos[i] || null, falta = dEntre(H, fecha);
     let st;
     if(pago) st = 'pagada';
     else if(falta < 0) st = 'vencida';
@@ -1154,9 +1162,9 @@ function estadoPago(a){
   const ps = S.data.pagos.filter(p=>p.alumnoId===a.id);
   const pagadas = ps.filter(p=>p.concepto==='Mensualidad').length;
   const matOk = matPrevia(a) || ps.some(p=>p.concepto==='Matrícula');
-  const dias = dEntre(a.fechaInicio, hoy());
+  const base = inicioPagos(a), dias = dEntre(base, hoy());
   const vencidas = dias<0 ? 0 : Math.min(N, Math.floor(dias/D)+1);
-  const proximo = pagadas>=N ? null : addD(a.fechaInicio, D*pagadas);
+  const proximo = pagadas>=N ? null : addD(base, D*pagadas);
   const faltan = proximo ? dEntre(hoy(), proximo) : null;
   const deuda = Math.max(0, vencidas-pagadas)*mens + (matOk?0:mat);
   let estado, cls;
@@ -1334,7 +1342,7 @@ function vTemario(){
 }
 function vMisPagos(){
   const a = yo(); if(!a) return '';
-  return `<div class="page-title"><div><p class="kicker">Tu cronograma</p><h1>Mis pagos</h1><p>Tus cuotas vencen cada ${Number(S.data.config.dias)||28} días desde que empezaste (${fCorta(a.fechaInicio)}).</p></div></div>
+  return `<div class="page-title"><div><p class="kicker">Tu cronograma</p><h1>Mis pagos</h1><p>Tus cuotas vencen cada ${Number(S.data.config.dias)||28} días desde ${inicioPagos(a)!==a.fechaInicio?'tu primera mensualidad':'que empezaste'} (${fCorta(inicioPagos(a))}).</p></div></div>
     ${htmlPagos(a, false)}`;
 }
 function vMisClases(){
@@ -1780,7 +1788,7 @@ function vPagos(){
     <section class="sec"><div class="sec-h"><h2>🟡 Vencen pronto</h2><span class="badge b-warn">${pronto.length}</span></div>
       <div class="list-card">${pronto.length?pronto.map(fila).join(''):'<p class="muted" style="margin:0;padding:14px 0">Ningún pago vence en los próximos 3 días.</p>'}</div></section>
     <section class="sec"><div class="sec-h"><h2>📅 Próximos cobros</h2><span class="badge b-gold">${soles(totalProx)}</span></div>
-      <p class="small muted" style="margin:-6px 0 8px">Cuotas que vencen en los próximos 30 días, según la fecha de inicio de cada alumno.</p>
+      <p class="small muted" style="margin:-6px 0 8px">Cuotas que vencen en los próximos 30 días, desde la fecha de inicio de cada alumno (o desde su 1.ª mensualidad, si la pagó después).</p>
       <div class="list-card">${proximos.length ? dias.map(f=>{ const del = proximos.filter(x=>x.k.fecha===f), dd = dEntre(hoy(), f); return `
         <div class="agenda-day">${cap(fLarga(f))}<span>${dd===0?'Hoy':dd===1?'Mañana':`En ${dd} días`} · ${soles(del.reduce((x,{k})=>x+k.monto,0))}</span></div>
         ${del.map(({a,k})=>`<div class="st" style="--mc:${MOD(a.modulo).color}">
@@ -2158,7 +2166,7 @@ function hojaAlumno(id, turnoDef){
         <label class="switch"><span><b>Sí, estoy seguro</b></span><input type="checkbox" id="fIngOk"></label>
         <label class="switch"><span><b>Ya pagó su matrícula antes</b><br><span class="small muted">No se le cobrará matrícula</span></span><input type="checkbox" id="fMatPrev"></label>
       </div>`:''}
-      <div class="field"><label for="fIni">Fecha de inicio</label><input id="fIni" type="date" value="${esc(a?.fechaInicio||fechaNuevo(tSel)||hoy())}"${!a&&fechaNuevo(tSel)?` data-auto="${fechaNuevo(tSel)}"`:''}><span class="small dim">Desde esta fecha se cuentan las mensualidades cada 28 días.</span></div>
+      <div class="field"><label for="fIni">Fecha de inicio</label><input id="fIni" type="date" value="${esc(a?.fechaInicio||fechaNuevo(tSel)||hoy())}"${!a&&fechaNuevo(tSel)?` data-auto="${fechaNuevo(tSel)}"`:''}><span class="small dim">Desde esta fecha se cuentan las mensualidades cada 28 días. Si paga su 1.ª mensualidad después, el cronograma se corre solo a partir de ese pago.</span></div>
       <div class="field" style="margin-bottom:6px"><span class="lbl">Precio para este alumno</span>
         <div class="grid g2"><div><label for="fMens" class="small muted">Mensualidad (S/)</label><input id="fMens" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMens(a))}" style="width:100%;margin-top:4px"></div>
         <div><label for="fMatP" class="small muted">Matrícula (S/)</label><input id="fMatP" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMat(a))}" style="width:100%;margin-top:4px"></div></div>
