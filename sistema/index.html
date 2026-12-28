@@ -539,6 +539,42 @@ button.pe-c{cursor:pointer}
 .rep-seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);font-size:14px;font-weight:600;color:var(--muted);text-align:center}
 .rep-seg input:checked + span{border-color:var(--gold);background:rgba(227,167,47,.14);color:var(--gold-soft)}
 .rep-seg input:focus-visible + span{outline:3px solid var(--gold-soft)}
+
+/* Clase que le toca a cada alumno */
+.toca{border:1px solid var(--mc);border-radius:16px;padding:14px;margin-top:12px;background:radial-gradient(ellipse 90% 120% at 0% 0%,color-mix(in srgb,var(--mc) 18%,transparent),transparent 70%),var(--panel)}
+.toca h3{font-size:15px;color:var(--gold-soft);margin:0 0 8px;letter-spacing:.05em}
+.toca-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.toca-big b{font-family:var(--display);font-size:30px;line-height:1;color:var(--mc)}
+.toca-big span{font-size:14px;color:var(--muted)}
+.toca-tit{font-size:17px;font-weight:700;margin:6px 0 2px;line-height:1.3}
+.toca-cuando{font-size:13px;color:var(--muted);margin:0}
+.toca-bar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0 4px}
+.toca-bar i{height:8px;border-radius:4px;background:var(--panel-3)}
+.toca-bar i.ok{background:var(--mc)}
+.toca-bar i.cur{background:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}
+.toca .g-clase{margin-top:10px}
+.toca-lista{margin-top:10px;font-size:13px}
+.toca-lista summary{cursor:pointer;color:var(--gold-soft);font-weight:600;list-style:none}
+.toca-lista summary::-webkit-details-marker{display:none}
+.toca-lista ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.toca-lista li{display:flex;gap:8px;align-items:flex-start}
+.toca-lista li i{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:11px;border:1px solid var(--line);color:var(--muted)}
+.toca-lista li.ok i{background:var(--mc);border-color:var(--mc);color:#120d05}
+.toca-lista li.cur{color:var(--text);font-weight:700}
+.toca-lista li.cur i{border-color:var(--gold);color:var(--gold)}
+.toca-lista li.ok span{color:var(--muted)}
+.toca-nota{font-size:12px;color:var(--muted);margin:10px 0 0}
+.toca-tag{color:var(--gold-soft);white-space:nowrap}
+.recup-tag{color:#ff9f43;white-space:nowrap}
+.toca-bar i.rec{background:#ff9f43}
+.toca-lista li.rec i{background:#ff9f43;border-color:#ff9f43;color:#2a1400;font-weight:700}
+.recup-box{margin-top:10px;border:1px solid rgba(255,159,67,.55);background:rgba(255,159,67,.12);border-radius:14px;padding:12px 14px;font-size:14px}
+.recup-box>b{color:#ffb36b}
+.recup-box ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.recup-box li{line-height:1.35}
+.recup-box li span{display:block;font-size:12px;color:var(--muted)}
+.recup-box p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cl-recup{color:#ff9f43;font-weight:600}
 </style>
 </head>
 <body>
@@ -1511,7 +1547,7 @@ function filaAlumno(a, extra=''){
   const pago = esDueno() ? estadoPago(a) : null, tg = tagEdu(a);
   return `<button class="st" data-act="perfil" data-id="${a.id}" style="--mc:${m.color}">
     <span class="av">${esc(ini(a.nombre))}</span>
-    <span class="nm"><b>${esc(a.nombre)}</b><span>${extra || (a.fechaInicio>hoy() ? `<span style="color:#2ec4b6">🆕 Ingresa el ${fDia(a.fechaInicio)} ${fCorta(a.fechaInicio)}</span>` : '') || `Asistencia ${s.pct==null?'—':s.pct+'%'}${s.seguidas>=2?` · <span style="color:var(--bad)">${s.seguidas} faltas seguidas</span>`:''}`}${tg?` · ${tg}`:''}</span></span>
+    <span class="nm"><b>${esc(a.nombre)}</b><span>${extra || (a.fechaInicio>hoy() ? `<span style="color:#2ec4b6">🆕 Ingresa el ${fDia(a.fechaInicio)} ${fCorta(a.fechaInicio)}</span>` : '') || `Asistencia ${s.pct==null?'—':s.pct+'%'}${s.seguidas>=2?` · <span style="color:var(--bad)">${s.seguidas} faltas seguidas</span>`:''}`}${tg?` · ${tg}`:''}${(x=>x?' · '+x:'')(esAlumno()?'':tocaCorta(a))}</span></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
       <span class="dots">${s.ultimos.slice(-5).map(r=>`<i class="dot ${r.estado}"></i>`).join('')}</span>
       ${pago && pago.cls!=='b-ok'?`<span class="badge ${pago.cls}">${pago.estado}</span>`:''}
@@ -1598,6 +1634,92 @@ function clasesAlumno(a, adelante=14){
 }
 function alumnosEnFecha(turno, f){ return alumnosDe(turno).filter(a=>!a.fechaInicio || a.fechaInicio<=f); }
 function regsClase(turno, f){ return S.data.asistencia.filter(r=>r.turno===turno && r.fecha===f); }
+
+/* ===== Clase que le toca a cada alumno (la ven el educador y el director al tocar al alumno) =====
+   Cada clase de su horario cuenta como dada si se marcó Asistió, Tarde o Faltó: si no vino, es responsabilidad del alumno
+   y el grupo sigue avanzando. Solo Justificó no cuenta (no avanza). El Domingo Full Day son 6 horas: vale 2 clases.
+   Cada falta queda como "clase por recuperar", aparte de la mensualidad. Cuando el alumno viene a recuperar en un día
+   fuera de su horario y se le marca Asistió o Tarde, se borra su falta más antigua.
+   A las clases dadas se les restan 8 por cada módulo que ya pasó dentro del sistema (los convalidados no cuentan).
+   Le toca la siguiente clase de su módulo actual; con las 8 hechas, le toca pasar al módulo siguiente. */
+function seqClases(a){
+  const porMod = (window.MALLA && Number(window.MALLA.clasesPorModulo)) || 8, ing = ingresoDe(a);
+  const regs = {}; S.data.asistencia.forEach(r=>{ if(r.alumnoId===a.id && (!a.fechaInicio || r.fecha>=a.fechaInicio)) regs[r.fecha] = r; });
+  let g = 0, recup = 0; const faltas = [];
+  Object.keys(regs).sort().forEach(f=>{
+    const r = regs[f], e = r.estado, t = TMAP[r.turno] || TMAP[a.turno];
+    const enHorario = !t || t.wd.includes(pISO(f).getDay());
+    if(!enHorario){ if(e==='A' || e==='T') recup++; return; }      /* día fuera de su horario = recuperación */
+    if(e!=='A' && e!=='T' && e!=='F') return;                       /* justificada: no cuenta */
+    const u = (r.turno||a.turno)==='DFD' ? 2 : 1;
+    if(e==='F'){ const cl = []; for(let i=0;i<u;i++){ const x = g+i; cl.push({ mod: Math.min(6, ing + Math.floor(x/porMod)), n: x%porMod + 1 }); } faltas.push({ f, cl }); }
+    g += u;
+  });
+  return { total: g, porRecuperar: faltas.slice(recup), recuperadas: Math.min(recup, faltas.length) };
+}
+function claseToca(a){
+  const porMod = (window.MALLA && Number(window.MALLA.clasesPorModulo)) || 8;
+  const mod = Math.min(6, Math.max(1, Number(a.modulo)||1)), sq = seqClases(a);
+  const total = sq.total, previas = porMod * Math.max(0, mod - ingresoDe(a));
+  const hechas = Math.max(0, Math.min(porMod, total - previas));
+  const completo = hechas >= porMod, n = Math.min(porMod, hechas + 1);
+  const doble = a.turno==='DFD' && !completo && n < porMod;   /* en el Full Day se dan 2 clases el mismo día */
+  return { mod, hechas, n, n2: doble ? n+1 : 0, completo, porMod, total, desfase: total < previas, porRecuperar: sq.porRecuperar };
+}
+function tocaCorta(a){
+  if(a.estado!=='Activo') return '';
+  const k = claseToca(a);
+  const pr = k.porRecuperar.reduce((x,f)=>x+f.cl.length,0);
+  return `<span class="toca-tag">📍 ${k.completo ? (k.mod<6 ? 'Listo para Mód. '+(k.mod+1) : 'Examen final') : k.n2 ? 'Clases '+k.n+' y '+k.n2 : 'Clase '+k.n}</span>${pr?` · <span class="recup-tag">🟠 ${pr} por recuperar</span>`:''}`;
+}
+function htmlClaseGuia(c, i, m, abierta){
+  if(!c) return '';
+  const ev = i===m.clases.length-1;
+  return `<details class="g-clase${ev?' ev':''}" style="--mc:${m.color}"${abierta?' open':''}>
+    <summary><span class="g-n">${String(i+1).padStart(2,'0')}</span><span class="g-t"><small>${ev?'Evaluación':'Clase '+(i+1)} · Módulo ${m.n}</small>${esc(c.t)}</span><span class="g-chev" aria-hidden="true">›</span></summary>
+    <dl>
+      ${c.obj?`<div><dt>🎯 Objetivo</dt><dd>${esc(c.obj)}</dd></div>`:''}
+      ${c.demo?`<div><dt>👨‍🏫 Demostración del educador</dt><dd>${esc(c.demo)}</dd></div>`:''}
+      ${c.prac?`<div><dt>✂️ Práctica del alumno</dt><dd>${esc(c.prac)}</dd></div>`:''}
+      ${c.eval?`<div><dt>✅ Se logra si…</dt><dd>${esc(c.eval)}</dd></div>`:''}
+      ${c.mat?`<div><dt>🧰 Materiales</dt><dd>${esc(c.mat)}</dd></div>`:''}
+    </dl>
+  </details>`;
+}
+function htmlToca(a){
+  if(a.estado!=='Activo') return '';
+  const k = claseToca(a), m = MALLA_MOD(k.mod), nom = esc(a.nombre.split(' ')[0]);
+  if(!m) return '';
+  const prox = clasesAlumno(a).find(x=>x.fut || (x.f===hoy() && !x.reg));
+  const cuando = !prox ? '' : prox.f===hoy() ? 'Hoy' : (a.fechaInicio>hoy() && prox.f===a.fechaInicio ? 'Empieza el ' : 'Próxima clase: ') + fDia(prox.f)+' '+fCorta(prox.f);
+  const faltaMod = new Set(); k.porRecuperar.forEach(f=>f.cl.forEach(c=>{ if(c.mod===k.mod) faltaMod.add(c.n); }));
+  const barra = `<div class="toca-bar" aria-hidden="true">${m.clases.map((_,i)=>`<i class="${i<k.hechas?(faltaMod.has(i+1)?'rec':'ok'):(!k.completo && (i===k.n-1 || i===k.n2-1))?'cur':''}"></i>`).join('')}</div>`;
+  const lista = `<details class="toca-lista"><summary>Las ${m.clases.length} clases del Módulo ${m.n} ›</summary><ol>${m.clases.map((c,i)=>{
+      const st = i<k.hechas ? (faltaMod.has(i+1) ? 'rec' : 'ok') : (!k.completo && (i===k.n-1 || i===k.n2-1)) ? 'cur' : '';
+      return `<li class="${st}"><i>${st==='ok'?'✓':st==='rec'?'!':i+1}</i><span>${esc(c.t)}${st==='cur'?' · <b style="color:var(--gold)">le toca</b>':st==='rec'?' · <b class="recup-tag">faltó, por recuperar</b>':''}</span></li>`; }).join('')}</ol></details>`;
+  const sinMarcar = clasesAlumno(a).filter(x=>!x.fut && !x.reg && x.f<hoy()).length;
+  const aviso = sinMarcar ? `<div class="notice warn" style="margin-top:10px">⚠️ Tiene ${sinMarcar} clase${sinMarcar>1?'s':''} sin marcar. Márcala${sinMarcar>1?'s':''} abajo, en <b>Asistencia</b>, para que esta cuenta esté al día.</div>` : '';
+  const recup = k.porRecuperar.length ? `<div class="recup-box"><b>🟠 Clase${k.porRecuperar.reduce((x,f)=>x+f.cl.length,0)>1?'s':''} por recuperar</b>
+      <ul>${k.porRecuperar.map(f=>`<li>${f.cl.map(c=>{ const mm = MALLA_MOD(c.mod), cc = mm && mm.clases[c.n-1]; return `Clase ${c.n} · Mód. ${c.mod}${cc?' — '+esc(cc.t):''}`; }).join('<br>')}<span>Faltó el ${fDia(f.f)} ${fCorta(f.f)}</span></li>`).join('')}</ul>
+      <p>Es una clase aparte, fuera de la mensualidad: coordínala con ${nom}. Cuando venga a recuperar, márcale <b>Asistió</b> ese día en Asistencia (aunque no sea su día de clase) y se quita de aquí.</p></div>` : '';
+  const nota = recup + aviso + `<p class="toca-nota">Lleva ${k.hechas} de ${k.porMod} clases dadas en este módulo. Cuentan Asistió, Tarde y Faltó; solo Justificó no cuenta${a.turno==='DFD'?'. Cada Domingo Full Day vale 2 clases':''}.${k.desfase?` Pasó al Módulo ${k.mod} con menos clases marcadas, por eso se cuenta desde la Clase 1.`:''}</p>`;
+  if(k.completo){
+    const sig = k.mod<6;
+    return `<section class="toca" style="--mc:${m.color}"><h3>📍 Qué clase le toca</h3>
+      <div class="toca-big"><b>✓ ${k.porMod}/${k.porMod}</b><span>Módulo ${m.n} · ${esc(m.titulo)}</span></div>
+      <p class="toca-tit">${sig ? `Terminó las ${k.porMod} clases. Si aprobó la evaluación, le toca pasar al Módulo ${m.n+1}.` : `Terminó las ${k.porMod} clases del último módulo. Le toca el examen final y la batalla de barberos.`}</p>
+      ${cuando?`<p class="toca-cuando">${cuando}</p>`:''}${barra}
+      ${sig?`<p class="small muted" style="margin:8px 0 0">Para pasarlo, toca <b>Pasar al módulo ${m.n+1}</b> aquí abajo, en Avance del curso.</p>`:''}
+      ${lista}${nota}</section>`;
+  }
+  const c = m.clases[k.n-1], c2 = k.n2 ? m.clases[k.n2-1] : null;
+  return `<section class="toca" style="--mc:${m.color}"><h3>📍 Qué clase le toca${a.fechaInicio>hoy()?'':' a '+nom}</h3>
+    <div class="toca-big"><b>${k.n2 ? 'Clases '+k.n+' y '+k.n2 : 'Clase '+k.n}</b><span>de ${k.porMod} · Módulo ${m.n} · ${esc(m.titulo)}</span></div>
+    <p class="toca-tit">${esc(c.t)}${c2?' + '+esc(c2.t):''}</p>
+    ${cuando?`<p class="toca-cuando">${cuando}</p>`:''}${barra}
+    ${htmlClaseGuia(c, k.n-1, m, !c2)}${c2?htmlClaseGuia(c2, k.n2-1, m, false):''}
+    ${lista}${nota}</section>`;
+}
 function pendientesTurno(turno, dias=30){
   let n=0; for(let i=0;i<dias;i++){ const f=addD(hoy(),-i); if(hayClase(turno,f) && alumnosEnFecha(turno,f).length && !regsClase(turno,f).length) n++; } return n;
 }
@@ -2026,11 +2148,12 @@ function descargarComprobante(){
 }
 
 /* Bloques del alumno: los usa el perfil (director/educador, editable) y la cuenta del alumno (solo lectura) */
+function porRecup(a){ return new Set(seqClases(a).porRecuperar.map(x=>x.f)); }
 function htmlClases(a, editable){ const cl = clasesAlumno(a), pasadas = cl.filter(k=>!k.fut), futuras = cl.filter(k=>k.fut).slice(0,2), sinMarcar = pasadas.filter(k=>!k.reg).length;
       const todas = S.verClases===a.id, mostrar = todas ? pasadas.slice().reverse() : pasadas.slice().reverse().slice(0,6);
       const fila = k => { const e = k.reg?.estado; return `<div class="cl-row ${k.fut?'fut':e||'sin'}">
           <span class="cl-n">${k.n}<small>clase</small></span>
-          <span class="cl-tx"><b>${cap(fDia(k.f))} ${fCorta(k.f)}</b><span>${k.fut?(k.f===futuras[0]?.f?'Próxima clase':'Después'):e?EST[e].t+(k.reg.por?' · '+esc(quien(k.reg.por)):''):'Sin marcar'}${k.extra?' · recuperación':''}</span></span>
+          <span class="cl-tx"><b>${cap(fDia(k.f))} ${fCorta(k.f)}</b><span>${k.fut?(k.f===futuras[0]?.f?'Próxima clase':'Después'):e?EST[e].t+(k.reg.por?' · '+esc(quien(k.reg.por)):''):'Sin marcar'}${k.extra?' · recuperación':''}${editable && e==='F' && k.reg && porRecup(a).has(k.f)?' · <span class="cl-recup">por recuperar</span>':''}</span></span>
           ${editable ? `<span class="cl-btns" role="group" aria-label="Asistencia del ${fCorta(k.f)}">${['A','T','F','J'].map(x=>`<button data-act="marcarUno" data-id="${a.id}" data-f="${k.f}" data-e="${x}" aria-pressed="${e===x}" aria-label="${EST[x].t}" title="${EST[x].t}" ${k.fut?'disabled':''}>${EST[x].ic}</button>`).join('')}</span>` : `<span class="badge ${k.fut?'':e==='A'?'b-ok':e==='T'?'b-warn':e==='F'?'b-bad':e==='J'?'b-info':'b-warn'}">${k.fut?(k.f===futuras[0]?.f?'Próxima':'Después'):e?EST[e].ic+' '+EST[e].t:'Sin marcar'}</span>`}
         </div>`; };
       return `<p class="crono-t" style="margin-top:14px">📅 ${editable?'Sus clases':'Tus clases'} desde que ${editable?'empezó':'empezaste'} (${fCorta(a.fechaInicio)})</p>
@@ -2099,6 +2222,8 @@ function hojaPerfil(id){
         ${a.estado!=='Activo'?`<span class="badge b-warn">${esc(a.estado)}</span>`:''}</div>
         <div class="small muted" style="margin-top:6px">Empezó el ${fCorta(a.fechaInicio)} · ${semanas} semana${semanas===1?'':'s'} en la escuela</div></div></div>
     ${a.celular?`<div class="btn-row" style="margin-top:12px"><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(a.celular, `Hola ${a.nombre.split(' ')[0]}, te escribimos de la Escuela Callao For Men.`)}">WhatsApp</a><a class="btn btn-ghost btn-sm" href="tel:${esc(a.celular)}">Llamar</a></div>`:''}
+
+    ${htmlToca(a)}
 
     <div class="box"><h3>Avance del curso</h3>
       <div class="stepper">${MODULOS.map(x=>`<div class="step ${x.n<m.n?'done':x.n===m.n?'cur':''}" style="--mc:${x.color}"><i>${x.n<m.n?'✓':x.n}</i>Mes ${x.n}</div>`).join('')}</div>
@@ -2702,7 +2827,7 @@ addEventListener('resize', ()=>{ if(tourI>=0) tourAbrir(tourI); });
 
 /* =================== AUTO-ACTUALIZACIÓN =================== */
 /* Si el celular tiene guardada una versión vieja de la página, se recarga sola con la nueva. */
-const VERSION_APP = '20261111160000';
+const VERSION_APP = '20261228041500';
 (function(){
   try{
     fetch(location.pathname + '?_=' + Date.now(), { cache:'no-store' }).then(r=>r.text()).then(t=>{
