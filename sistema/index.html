@@ -666,7 +666,7 @@ var CORE = (function () {
   var MEDIOS = ['Efectivo', 'Yape', 'Plin', 'Transferencia'];
   /* Finanzas del director (solo el dueño): retiros de su pago, gastos de la escuela y plata que pone de su bolsillo */
   var FIN_TIPOS = { retiro: ['sueldo'], gasto: ['local', 'publicidad', 'polos', 'educadores', 'materiales', 'otro'], aporte: ['aporte'] };
-  var FIN_CFG = ['finDirector', 'finEducador', 'finLocal', 'finAds', 'finPolo', 'finPoloDir', 'finReserva', 'finDesde', 'finFijos'];
+  var FIN_CFG = ['finDirector', 'finEducador', 'finLocal', 'finAds', 'finPolo', 'finPoloDir', 'finReserva', 'finDesde', 'finFijos', 'finLocalDia'];
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   var hoyFn = null;
@@ -869,10 +869,11 @@ var CORE = (function () {
     guardarConfig: function (db, ses, d) {
       soloDueno(ses);
       ['mensualidad', 'matricula', 'meta'].forEach(function (k) { if (d[k] != null && Number(d[k]) >= 0) db.config[k] = Number(d[k]); });
-      FIN_CFG.forEach(function (k) {
+      Object.keys(d).filter(function (k) { return FIN_CFG.indexOf(k) >= 0 || /^fin[A-Z][A-Za-z]{1,20}$/.test(k); }).forEach(function (k) {
         if (d[k] == null || d[k] === '' || !(Number(d[k]) >= 0)) return;
         if (k === 'finDesde' && !/^20\d{6}$/.test(String(d[k]))) err('Fecha de inicio de finanzas no válida');
         if (k === 'finFijos' && !/^20\d{4}$/.test(String(d[k]))) err('Mes de inicio del local y la publicidad no válido');
+        if (k === 'finLocalDia' && !(Number(d[k]) >= 1 && Number(d[k]) <= 28)) err('El día de pago del local debe ser del 1 al 28');
         db.config[k] = Number(d[k]);
       });
       if (d.pinDueno) {
@@ -1336,7 +1337,7 @@ function alertas(){
    Ingresos: los pagos reales de alumnos (Pagos). Pagos a educadores: los registrados en «Pago a educadores».
    Retiros, gastos y aportes: hoja «Finanzas» (solo el dueño la recibe del servidor).
    Reglas: Config (finDirector, finEducador, finLocal, finAds, finPolo, finPoloDir, finReserva, finDesde). */
-const FIN_DEF = { finDirector:59, finEducador:50, finLocal:500, finAds:500, finPolo:18, finPoloDir:0, finReserva:2000, finDesde:20261229, finFijos:202701 };
+const FIN_DEF = { finDirector:59, finEducador:50, finLocal:500, finAds:500, finPolo:18, finPoloDir:0, finReserva:2000, finDesde:20261229, finLocalDia:20 };
 const FIN_LS = 'cfm_fin_cfg';
 const FIN_TIPO = {
   retiro: { t:'Retiro de mi sueldo', c:'Saqué plata para mí', ic:'👛', cats:{ sueldo:'Mi sueldo de director' } },
@@ -1350,10 +1351,8 @@ function finCfg(){
   const g = (k, def=FIN_DEF[k]) => { const v = loc[k]!=null && loc[k]!=='' ? loc[k] : c[k]; return v!=null && v!=='' && !isNaN(Number(v)) ? Number(v) : def; };
   const ds = String(Math.round(g('finDesde')));
   const desde = /^20\d{6}$/.test(ds) ? ds.slice(0,4)+'-'+ds.slice(4,6)+'-'+ds.slice(6) : '2026-12-29';
-  /* Mes desde el que se apartan local y publicidad (si no está guardado: el mes siguiente al inicio, o el mismo si empieza el día 1) */
-  const fs_ = String(Math.round(g('finFijos', 0))), sig = (()=>{ const d = pISO(desde.slice(0,7)+'-01'); if(desde.slice(8,10)!=='01') d.setMonth(d.getMonth()+1); return iso(d).slice(0,7); })();
-  const fijos = /^20\d{4}$/.test(fs_) && (c.finFijos!=null || loc.finFijos!=null) ? fs_.slice(0,4)+'-'+fs_.slice(4) : sig;
-  return { fijos, dir:g('finDirector'), edu:g('finEducador', tarifaEdu()), local:g('finLocal'), ads:g('finAds'), polo:g('finPolo'),
+  const localDia = Math.min(28, Math.max(1, Math.round(g('finLocalDia'))));
+  return { localDia, dir:g('finDirector'), edu:g('finEducador', tarifaEdu()), local:g('finLocal'), ads:g('finAds'), polo:g('finPolo'),
     poloDir: g('finPoloDir') ? 1 : 0, reserva:g('finReserva'), desde, mens: Number(c.mensualidad)||197 };
 }
 const finMovs = () => (S.data.finanzas || []).filter(m=>m.fecha && String(m.fecha) >= finCfg().desde);
@@ -1365,10 +1364,17 @@ function finMeses(){
   while(ym <= fin && out.length < 120){ out.push(ym); const d = pISO(ym+'-01'); d.setMonth(d.getMonth()+1); ym = iso(d).slice(0,7); }
   return out;
 }
-/* Local y publicidad: monto completo por mes desde el mes elegido; si ese mes es el de inicio, solo desde ese día */
+/* Local: se aparta completo el mes en que vence su pago (día de pago), si ese día ya cae dentro de las finanzas.
+   Publicidad: completa cada mes; el primer mes solo desde el día en que empiezan las finanzas. */
 function finProv(ym, C){
-  const dm = diasMes(ym), frac = ym < C.fijos ? 0 : ym === C.desde.slice(0,7) ? (dm - Number(C.desde.slice(8,10)) + 1)/dm : 1;
-  return { local: C.local*frac, ads: C.ads*frac, frac };
+  const dm = diasMes(ym), frac = ym === C.desde.slice(0,7) ? (dm - Number(C.desde.slice(8,10)) + 1)/dm : 1;
+  const venceLocal = ym + '-' + pad(Math.min(C.localDia, dm));
+  return { local: venceLocal >= C.desde ? C.local : 0, ads: C.ads*frac, frac, venceLocal };
+}
+/* Próximo pago del local desde hoy (o desde el inicio, si todavía no empieza) */
+function finProxLocal(C){
+  let d = [hoy(), C.desde].sort()[1]; const ym = d.slice(0,7), v = ym+'-'+pad(Math.min(C.localDia, diasMes(ym)));
+  if(v >= d) return v; const n = pISO(ym+'-01'); n.setMonth(n.getMonth()+1); const ym2 = iso(n).slice(0,7); return ym2+'-'+pad(Math.min(C.localDia, diasMes(ym2)));
 }
 function finCalc(meses){
   const C = finCfg(), d = S.data;
@@ -1451,7 +1457,7 @@ function vFinanzas(){
   const bolsas = [
     { k:'tuyo', t:'Lo tuyo por retirar', v:A.tuyo, d:'Tu pago de director que aún no sacas' },
     { k:'edu', t:'Educadores por pagar', v:A.pend.edu, d:`${soles(C.edu)} por cada mensualidad cobrada` },
-    { k:'local', t:'Local por pagar', v:A.pend.local, d:'Alquiler con luz y agua' },
+    { k:'local', t:'Local por pagar', v:A.pend.local, d:`Se paga el ${C.localDia} de cada mes · próximo: ${fCorta(finProxLocal(C))}` },
     { k:'ads', t:'Publicidad por gastar', v:A.pend.ads, d:'Presupuesto de Facebook Ads' },
     { k:'polos', t:'Polos por comprar', v:A.pend.polos, d:`${soles(C.polo)} por alumno nuevo` },
     { k:'ahorro', t:'Ahorro de la escuela', v:A.reserva, d:'Lo que queda para crecer' }
@@ -1512,15 +1518,14 @@ function vFinanzas(){
         <div class="stat" style="--c:var(--ok)"><div class="lab">💰 Entró en ${esc(finMesNom(S.finMes).toLowerCase())}</div><div class="val">${soles(M.ing)}</div><div class="hint">${nN} mensualidad${nN===1?'':'es'} · ${M.nMat} matrícula${M.nMat===1?'':'s'}</div></div>
         <div class="stat" style="--c:${M.escuela<0?'var(--bad)':'var(--gold)'}"><div class="lab">🏫 Le queda a la escuela</div><div class="val${M.escuela<0?' neg':''}">${finSol(M.escuela)}</div><div class="hint">Después de pagar todo</div></div>
       </div>
-      ${S.finMes < C.fijos ? `<p class="small dim" style="margin:8px 0 0">El local y la publicidad empiezan a contar en ${esc(finMesNom(C.fijos).toLowerCase())}. <button class="link" data-act="finCfg" style="background:none;border:0;color:var(--gold-soft);padding:0">Cambiar</button></p>`
-        : S.finMes === C.desde.slice(0,7) && C.desde.slice(8,10)!=='01' ? `<p class="small dim" style="margin:8px 0 0">Este mes cuenta solo desde el ${fCorta(C.desde)}, por eso el local y la publicidad van en proporción a esos días.</p>` : ''}
+      ${S.finMes === C.desde.slice(0,7) && C.desde.slice(8,10)!=='01' ? `<p class="small dim" style="margin:8px 0 0">Este mes cuenta desde el ${fCorta(C.desde)}: la publicidad va en proporción a esos días${finProv(S.finMes, C).local ? '' : ` y el local no toca porque su pago del ${C.localDia} ya pasó`}.</p>` : ''}
       <div class="card" style="margin-top:12px"><p class="fin-cap">¿A dónde va cada sol de ${esc(finMesNom(S.finMes).toLowerCase())}?</p>
         ${fila('＋', 'Entró de alumnos', [M.mens?`Mensualidades ${soles(M.mens)}`:'', M.mat?`Matrículas ${soles(M.mat)}`:'', M.otros?`Otros ${soles(M.otros)}`:''].filter(Boolean).join(' · ') || 'Todavía no hay pagos este mes', M.ing, 'var(--ok)')}
         ${fila('👛', 'Tu pago de director', `${soles(C.dir)} por cada mensualidad cobrada${C.poloDir&&M.polos?` · menos polos ${soles(M.polos)}`:''}`, -M.dirNeto, FIN_COL.tuyo)}
         ${fila('🎓', 'Educadores', `${soles(C.edu)} por cada mensualidad cobrada`, -M.cost.edu, FIN_COL.edu, estado(M.eduPag, M.edu))}
         ${M.polos || M.real.polos ? fila('👕', 'Polos', `${soles(C.polo)} × ${M.nuevos.length} alumno${M.nuevos.length===1?'':'s'} nuevo${M.nuevos.length===1?'':'s'}${nuevosTx?` (${nuevosTx})`:''} · ${C.poloDir?'sale de tu pago':'lo paga la escuela'}`, -M.cost.polos, FIN_COL.polos, estado(M.real.polos, M.polos, 'comprado')) : ''}
-        ${fila('🏠', 'Local', 'Alquiler, luz y agua', -M.cost.local, FIN_COL.local, estado(M.real.local, M.prov.local))}
-        ${fila('📣', 'Publicidad', 'Facebook Ads', -M.cost.ads, FIN_COL.ads, estado(M.real.publicidad, M.prov.ads, 'gastado'))}
+        ${fila('🏠', 'Local', M.prov.local ? `Alquiler, luz y agua · se paga el ${fCorta(finProv(S.finMes, C).venceLocal)}` : `Este mes no toca: se paga el ${C.localDia} de cada mes`, -M.cost.local, FIN_COL.local, estado(M.real.local, M.prov.local))}
+        ${fila('📣', 'Publicidad', finProv(S.finMes, C).frac < 1 ? `Facebook Ads · ${diasMes(S.finMes) - Number(C.desde.slice(8,10)) + 1} días de ${diasMes(S.finMes)}` : 'Facebook Ads', -M.cost.ads, FIN_COL.ads, estado(M.real.publicidad, M.prov.ads, 'gastado'))}
         ${M.cost.otros ? fila('🧾', 'Otros gastos', 'Materiales y otros', -M.cost.otros, '#857a67') : ''}
         <div class="fin-total"><span>Le queda a la escuela</span><b class="num${M.escuela<0?' neg':''}">${finSol(M.escuela)}</b></div>
       </div>
@@ -1567,7 +1572,7 @@ function vFinanzas(){
       <li>Todo cuenta desde el <b>${fLarga(C.desde)}</b>. Lo anterior no entra.</li>
       <li>Cada <b>mensualidad cobrada</b> en Pagos reparte: ${soles(C.dir)} para ti, ${soles(C.edu)} para el educador y el resto para la escuela. Si alguien paga solo una parte, se reparte en proporción.</li>
       <li>La <b>matrícula</b> va completa a la escuela. El <b>polo</b> se cuenta una vez, en el mes de la primera mensualidad del alumno.</li>
-      <li>Local y publicidad se apartan completos cada mes desde <b>${esc(finMesNom(C.fijos).toLowerCase())}</b>. Si registras que gastaste más, se cuenta lo que gastaste.</li>
+      <li>El <b>local</b> se aparta completo en el mes de su pago (el ${C.localDia} de cada mes). La <b>publicidad</b> se aparta cada mes, y el primer mes solo por los días desde el inicio. Si registras que gastaste más, se cuenta lo que gastaste.</li>
       <li>Puedes cambiar cualquier regla o fecha en <b>✏️ Reglas</b>, y corregir o borrar cualquier registro tocando su ✏️.</li>
       <li>Lo que pagas a tus educadores en <b>Pago a educadores</b> se descuenta solo; no lo registres dos veces.</li>
       <li><b>Lo tuyo por retirar</b> = lo que ganaste − lo que sacaste + lo que pusiste de tu bolsillo.</li>
@@ -1634,7 +1639,7 @@ function hojaFinCfg(){
         <label class="opt"><input type="radio" name="fPoloDir" value="1" ${C.poloDir?'checked':''}><span>Mi pago de director<small>Ese mes cobras ${soles(C.dir - C.polo)} por ese alumno</small></span></label></div></div>
       <div class="grid g2">
         <div class="field"><label for="fDesde">Las finanzas cuentan desde</label><input id="fDesde" type="date" value="${C.desde}" required></div>
-        <div class="field"><label for="fFijos">Local y publicidad desde</label><input id="fFijos" type="month" value="${C.fijos}" required></div>
+        <div class="field"><label for="fLocalDia">Día de pago del local</label><input id="fLocalDia" type="number" inputmode="numeric" min="1" max="28" step="1" value="${C.localDia}" required></div>
       </div>
       ${!finSrv() ? `<p class="small dim" style="margin:-4px 0 12px">Hasta que actualices el servidor, estas reglas se guardan solo en este celular.</p>` : ''}
       <button class="btn btn-gold btn-block" type="submit">Guardar reglas</button>
@@ -3245,7 +3250,7 @@ addEventListener('resize', ()=>{ if(tourI>=0) tourAbrir(tourI); });
 
 /* =================== AUTO-ACTUALIZACIÓN =================== */
 /* Si el celular tiene guardada una versión vieja de la página, se recarga sola con la nueva. */
-const VERSION_APP = '20261229061000';
+const VERSION_APP = '20261229063000';
 (function(){
   try{
     fetch(location.pathname + '?_=' + Date.now(), { cache:'no-store' }).then(r=>r.text()).then(t=>{
@@ -3297,7 +3302,7 @@ sheet.addEventListener('submit', async e=>{
     const fd = $('#fDesde').value;
     const d = { finDirector: $('#fDir').value, finEducador: $('#fEdu').value, finLocal: $('#fLocal').value, finAds: $('#fAds').value, finPolo: $('#fPolo').value,
       finReserva: $('#fRes').value, finPoloDir: $('input[name=fPoloDir]:checked', sheet)?.value === '1' ? 1 : 0, finDesde: /^\d{4}-\d{2}-\d{2}$/.test(fd) ? Number(fd.replace(/-/g,'')) : FIN_DEF.finDesde,
-      finFijos: /^\d{4}-\d{2}$/.test($('#fFijos').value) ? Number($('#fFijos').value.replace('-','')) : FIN_DEF.finFijos };
+      finLocalDia: Math.min(28, Math.max(1, Number($('#fLocalDia').value)||20)) };
     if(Number(d.finDirector) + Number(d.finEducador) > finCfg().mens && !confirmar('Tu pago más el del educador pasan la mensualidad: la escuela perdería con cada alumno. ¿Guardar igual?')) return;
     let ok = true;
     if(finSrv()) ok = await ejecutar('guardarConfig', d, 'Reglas guardadas');
