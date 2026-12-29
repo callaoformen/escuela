@@ -812,7 +812,7 @@ var CORE = (function () {
       if (!(monto > 0)) err('Escribe el monto');
       if (monto > 100000) err('Revisa el monto');
       var fecha = esFecha(d.fecha) ? d.fecha : hoy();
-      if (fecha > hoy()) err('La fecha no puede ser de un día que todavía no llega');
+      if (fecha > (Number(hoy().slice(0, 4)) + 1) + '-12-31') err('La fecha está demasiado lejos');
       var m = d.id ? buscar(db.finanzas, d.id) : null;
       if (d.id && !m) err('No se encontró el movimiento');
       if (!m) { m = { id: uid() }; db.finanzas.push(m); }
@@ -939,6 +939,7 @@ const pad = n => String(n).padStart(2,'0');
 const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pISO = s => { const [y,m,d]=String(s).split('-').map(Number); return new Date(y,(m||1)-1,d||1); };
 const hoy = () => iso(new Date());
+const fMax = () => (Number(hoy().slice(0,4)) + 1) + '-12-31';   /* pagos con fecha futura: hasta fin del año siguiente */
 const addD = (s,n) => { const d=pISO(s); d.setDate(d.getDate()+n); return iso(d); };
 const dEntre = (a,b) => Math.round((pISO(b)-pISO(a))/86400000);
 const fCorta = s => pISO(s).toLocaleDateString('es-PE',{day:'numeric',month:'short'});
@@ -1359,8 +1360,10 @@ const finMovs = () => (S.data.finanzas || []).filter(m=>m.fecha && String(m.fech
 const diasMes = ym => new Date(Number(ym.slice(0,4)), Number(ym.slice(5,7)), 0).getDate();
 const finMesNom = ym => cap(pISO(ym+'-01').toLocaleDateString('es-PE',{month:'long'}));
 function finMeses(){
-  const C = finCfg(), out = []; let ym = C.desde.slice(0,7); const fin = hoy().slice(0,7);
-  if(C.desde > hoy()) return out;
+  const C = finCfg(), out = []; let ym = C.desde.slice(0,7);
+  const fechas = [...S.data.pagos.map(p=>String(p.fecha||'')), ...(S.data.finanzas||[]).map(m=>String(m.fecha||''))].filter(f=>f >= C.desde && f <= fMax());
+  const ult = fechas.sort().pop() || '', fin = [hoy(), ult].sort()[1].slice(0,7);
+  if(C.desde > hoy() && !ult) return out;
   while(ym <= fin && out.length < 120){ out.push(ym); const d = pISO(ym+'-01'); d.setMonth(d.getMonth()+1); ym = iso(d).slice(0,7); }
   return out;
 }
@@ -1602,7 +1605,7 @@ function hojaFinMov(tipo='gasto', id=''){
       <div class="field" id="mCatBox">${finCatsHtml(tipo, m?.cat)}</div>
       <div id="mAyuda">${m ? '' : finAyudaHtml(tipo, A)}</div>
       <div class="grid g2"><div class="field"><label for="mMonto">Monto (S/)</label><input id="mMonto" type="number" inputmode="decimal" min="0.5" step="0.5" value="${m ? esc(m.monto) : ''}" required></div>
-        <div class="field"><label for="mFecha">Fecha</label><input id="mFecha" type="date" value="${m ? esc(m.fecha) : (hoy() < C.desde ? C.desde : hoy())}" max="${hoy()}"></div></div>
+        <div class="field"><label for="mFecha">Fecha</label><input id="mFecha" type="date" value="${m ? esc(m.fecha) : (hoy() < C.desde ? C.desde : hoy())}" max="${fMax()}"></div></div>
       <div class="field"><span class="lbl">¿De dónde salió o a dónde fue?</span><div class="opt-grid">${MEDIOS.map(k=>`<label class="opt"><input type="radio" name="mMed" value="${k}" ${k===(m ? m.medio : 'Yape')?'checked':''}><span>${k}</span></label>`).join('')}</div></div>
       <div class="field"><label for="mNota">Nota (opcional)</label><input id="mNota" maxlength="140" value="${m ? esc(m.nota) : ''}" placeholder="Ej.: alquiler de enero, campaña de verano"></div>
       <button class="btn btn-gold btn-block" type="submit">${m ? 'Guardar cambios' : 'Guardar'}</button>
@@ -2764,7 +2767,7 @@ function hojaPago(alumnoId){
       <div class="field"><span class="lbl">Concepto</span><div class="opt-grid">${[...CONCEPTOS.slice(0,2),'Ambos',...CONCEPTOS.slice(2)].map(k=>`<label class="opt"${k==='Ambos'?' style="grid-column:1/-1"':''}><input type="radio" name="pCon" value="${k}" ${k===sug?'checked':''}><span>${k==='Ambos'?'Matrícula + Mensualidad':k}</span></label>`).join('')}</div></div>
       <div class="field" id="pMatBox" hidden><label for="pMontoMat">Matrícula (S/)</label><input id="pMontoMat" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(precioMat(al))}"></div>
       <div class="grid g2"><div class="field"><label for="pMonto" id="pMontoLbl">Monto (S/)</label><input id="pMonto" type="number" inputmode="decimal" min="1" step="0.5" value="${esc(monto)}" required></div>
-        <div class="field"><label for="pFecha">Fecha</label><input id="pFecha" type="date" value="${hoy()}" max="${hoy()}"></div></div>
+        <div class="field"><label for="pFecha">Fecha</label><input id="pFecha" type="date" value="${hoy()}" max="${fMax()}"></div></div>
       <div class="field"><span class="lbl">Medio de pago</span><div class="opt-grid">${MEDIOS.map((k,i)=>`<label class="opt"><input type="radio" name="pMed" value="${k}" ${k==='Plin'?'checked':''}><span>${k}</span></label>`).join('')}</div></div>
       <button class="btn btn-gold btn-block" type="submit">Guardar pago</button>
     </form>`);
@@ -2884,7 +2887,7 @@ function hojaPeCelda(alId, m){
 }
 function camposPago(T){
   return `<div class="grid g2"><div class="field"><label for="peMonto">Monto por módulo (S/)</label><input id="peMonto" type="number" inputmode="decimal" min="1" step="0.5" value="${T}" required></div>
-      <div class="field"><label for="peFecha">Fecha de pago</label><input id="peFecha" type="date" value="${hoy()}" max="${hoy()}"></div></div>
+      <div class="field"><label for="peFecha">Fecha de pago</label><input id="peFecha" type="date" value="${hoy()}" max="${fMax()}"></div></div>
     <div class="field"><span class="lbl">Medio de pago</span><div class="opt-grid">${MEDIOS.map(k=>`<label class="opt"><input type="radio" name="peMed" value="${k}" ${k==='Yape'?'checked':''}><span>${k}</span></label>`).join('')}</div></div>
     <div class="card pe-total"><span class="small muted">Total a pagar</span><b id="peTotal" class="num"></b></div>`;
 }
@@ -3250,7 +3253,7 @@ addEventListener('resize', ()=>{ if(tourI>=0) tourAbrir(tourI); });
 
 /* =================== AUTO-ACTUALIZACIÓN =================== */
 /* Si el celular tiene guardada una versión vieja de la página, se recarga sola con la nueva. */
-const VERSION_APP = '20261229063000';
+const VERSION_APP = '20261229065000';
 (function(){
   try{
     fetch(location.pathname + '?_=' + Date.now(), { cache:'no-store' }).then(r=>r.text()).then(t=>{

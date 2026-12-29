@@ -211,7 +211,7 @@ var CORE = (function () {
       if (!(monto &gt; 0)) err('Escribe el monto');
       if (monto &gt; 100000) err('Revisa el monto');
       var fecha = esFecha(d.fecha) ? d.fecha : hoy();
-      if (fecha &gt; hoy()) err('La fecha no puede ser de un día que todavía no llega');
+      if (fecha &gt; (Number(hoy().slice(0, 4)) + 1) + '-12-31') err('La fecha está demasiado lejos');
       var m = d.id ? buscar(db.finanzas, d.id) : null;
       if (d.id &amp;&amp; !m) err('No se encontró el movimiento');
       if (!m) { m = { id: uid() }; db.finanzas.push(m); }
