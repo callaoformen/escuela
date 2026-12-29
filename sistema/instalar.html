@@ -65,7 +65,7 @@ var CORE = (function () {
   var MEDIOS = ['Efectivo', 'Yape', 'Plin', 'Transferencia'];
   /* Finanzas del director (solo el dueño): retiros de su pago, gastos de la escuela y plata que pone de su bolsillo */
   var FIN_TIPOS = { retiro: ['sueldo'], gasto: ['local', 'publicidad', 'polos', 'educadores', 'materiales', 'otro'], aporte: ['aporte'] };
-  var FIN_CFG = ['finDirector', 'finEducador', 'finLocal', 'finAds', 'finPolo', 'finPoloDir', 'finReserva', 'finDesde'];
+  var FIN_CFG = ['finDirector', 'finEducador', 'finLocal', 'finAds', 'finPolo', 'finPoloDir', 'finReserva', 'finDesde', 'finFijos'];
 
   function pad(n) { return (n &lt; 10 ? '0' : '') + n; }
   var hoyFn = null;
@@ -271,6 +271,7 @@ var CORE = (function () {
       FIN_CFG.forEach(function (k) {
         if (d[k] == null || d[k] === '' || !(Number(d[k]) &gt;= 0)) return;
         if (k === 'finDesde' &amp;&amp; !/^20\d{6}$/.test(String(d[k]))) err('Fecha de inicio de finanzas no válida');
+        if (k === 'finFijos' &amp;&amp; !/^20\d{4}$/.test(String(d[k]))) err('Mes de inicio del local y la publicidad no válido');
         db.config[k] = Number(d[k]);
       });
       if (d.pinDueno) {
@@ -312,7 +313,7 @@ var TABLAS = {
 };
 var NUMERICOS = { modulo: 1, monto: 1, mensualidad: 1, matricula: 1 };
 var CONFIG_DEF = { pinDueno: '', mensualidad: 197, matricula: 59, cuotas: 6, dias: 28, meta: 100,
-  finDirector: 59, finEducador: 50, finLocal: 500, finAds: 500, finPolo: 18, finPoloDir: 0, finReserva: 2000, finDesde: 20261228 };
+  finDirector: 59, finEducador: 50, finLocal: 500, finAds: 500, finPolo: 18, finPoloDir: 0, finReserva: 2000, finDesde: 20261229, finFijos: 202701 };
 
 function doGet(e) {
   var p = (e &amp;&amp; e.parameter) || {};
