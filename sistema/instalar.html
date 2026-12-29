@@ -63,6 +63,9 @@ var CORE = (function () {
   var ESTADOS = ['A', 'T', 'F', 'J'];
   var CONCEPTOS = ['Mensualidad', 'Matrícula', 'Especialización', 'Otro'];
   var MEDIOS = ['Efectivo', 'Yape', 'Plin', 'Transferencia'];
+  /* Finanzas del director (solo el dueño): retiros de su pago, gastos de la escuela y plata que pone de su bolsillo */
+  var FIN_TIPOS = { retiro: ['sueldo'], gasto: ['local', 'publicidad', 'polos', 'educadores', 'materiales', 'otro'], aporte: ['aporte'] };
+  var FIN_CFG = ['finDirector', 'finEducador', 'finLocal', 'finAds', 'finPolo', 'finPoloDir', 'finReserva', 'finDesde'];
 
   function pad(n) { return (n &lt; 10 ? '0' : '') + n; }
   var hoyFn = null;
@@ -102,7 +105,7 @@ var CORE = (function () {
 
   function vista(db, ses) {
     if (ses.role === 'dueno') {
-      return { sesion: ses, config: db.config, alumnos: db.alumnos, asistencia: db.asistencia, pagos: db.pagos, educadores: db.educadores, notas: db.notas };
+      return { sesion: ses, config: db.config, alumnos: db.alumnos, asistencia: db.asistencia, pagos: db.pagos, educadores: db.educadores, notas: db.notas, finanzas: db.finanzas || [] };
     }
     if (ses.role === 'alumno') {
       var yo = buscar(db.alumnos, ses.id);
@@ -199,6 +202,30 @@ var CORE = (function () {
       return vista(db, ses);
     },
 
+    guardarMov: function (db, ses, d) {
+      soloDueno(ses);
+      if (!db.finanzas) db.finanzas = [];
+      var cats = FIN_TIPOS[d.tipo];
+      if (!cats) err('Elige qué vas a registrar');
+      var monto = Math.round(Number(d.monto) * 100) / 100;
+      if (!(monto &gt; 0)) err('Escribe el monto');
+      if (monto &gt; 100000) err('Revisa el monto');
+      var fecha = esFecha(d.fecha) ? d.fecha : hoy();
+      if (fecha &gt; hoy()) err('La fecha no puede ser de un día que todavía no llega');
+      var m = d.id ? buscar(db.finanzas, d.id) : null;
+      if (d.id &amp;&amp; !m) err('No se encontró el movimiento');
+      if (!m) { m = { id: uid() }; db.finanzas.push(m); }
+      m.fecha = fecha; m.tipo = d.tipo; m.cat = cats.indexOf(d.cat) &gt;= 0 ? d.cat : cats[0]; m.monto = monto;
+      m.medio = MEDIOS.indexOf(d.medio) &gt;= 0 ? d.medio : ''; m.nota = txt(d.nota, 140); m.por = ses.nombre; m.ts = new Date().toISOString();
+      return vista(db, ses);
+    },
+
+    borrarMov: function (db, ses, d) {
+      soloDueno(ses);
+      db.finanzas = (db.finanzas || []).filter(function (m) { return String(m.id) !== String(d.id); });
+      return vista(db, ses);
+    },
+
     pinAlumno: function (db, ses, d) {
       soloDueno(ses);
       var a = buscar(db.alumnos, d.alumnoId);
@@ -241,6 +268,11 @@ var CORE = (function () {
     guardarConfig: function (db, ses, d) {
       soloDueno(ses);
       ['mensualidad', 'matricula', 'meta'].forEach(function (k) { if (d[k] != null &amp;&amp; Number(d[k]) &gt;= 0) db.config[k] = Number(d[k]); });
+      FIN_CFG.forEach(function (k) {
+        if (d[k] == null || d[k] === '' || !(Number(d[k]) &gt;= 0)) return;
+        if (k === 'finDesde' &amp;&amp; !/^20\d{6}$/.test(String(d[k]))) err('Fecha de inicio de finanzas no válida');
+        db.config[k] = Number(d[k]);
+      });
       if (d.pinDueno) {
         var p = txt(d.pinDueno, 8);
         if (!/^\d{4,8}$/.test(p)) err('El PIN debe tener de 4 a 8 números');
@@ -275,10 +307,12 @@ var TABLAS = {
   asistencia: { hoja: 'Asistencia', cols: ['id', 'fecha', 'turno', 'alumnoId', 'estado', 'por', 'ts'] },
   pagos:      { hoja: 'Pagos',      cols: ['id', 'fecha', 'alumnoId', 'concepto', 'monto', 'medio', 'por', 'ts'] },
   educadores: { hoja: 'Educadores', cols: ['id', 'nombre', 'celular', 'pin', 'turnos', 'activo'] },
-  notas:      { hoja: 'Notas',      cols: ['id', 'fecha', 'alumnoId', 'modulo', 'autor', 'texto'] }
+  notas:      { hoja: 'Notas',      cols: ['id', 'fecha', 'alumnoId', 'modulo', 'autor', 'texto'] },
+  finanzas:   { hoja: 'Finanzas',   cols: ['id', 'fecha', 'tipo', 'cat', 'monto', 'medio', 'nota', 'por', 'ts'] }
 };
 var NUMERICOS = { modulo: 1, monto: 1, mensualidad: 1, matricula: 1 };
-var CONFIG_DEF = { pinDueno: '', mensualidad: 197, matricula: 59, cuotas: 6, dias: 28, meta: 100 };
+var CONFIG_DEF = { pinDueno: '', mensualidad: 197, matricula: 59, cuotas: 6, dias: 28, meta: 100,
+  finDirector: 59, finEducador: 50, finLocal: 500, finAds: 500, finPolo: 18, finPoloDir: 0, finReserva: 2000, finDesde: 20261228 };
 
 function doGet(e) {
   var p = (e &amp;&amp; e.parameter) || {};
